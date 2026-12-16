@@ -1,0 +1,19 @@
+@"
+# Python / Backend
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Frontend (React / Node)
+node_modules/
+dist/
+build/
+.env.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+"@ | Out-File -FilePath .gitignore -Encoding utf8
