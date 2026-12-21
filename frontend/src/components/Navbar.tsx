@@ -126,7 +126,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
+import indianFlag from "../images/indian_flag1.png";
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -185,7 +185,7 @@ const Navbar = () => {
       <div className="logo">
         Delhi Waqf Property e-Bidding Portal
         <img
-          src="https://emojigraph.org/media/facebook/flag-india_1f1ee-1f1f3.png"
+          src={indianFlag}
           className="logo-img"
           alt="India Flag"
         />

@@ -1,5 +1,3 @@
-
-
 // import { useState, useEffect } from 'react';
 // import PropertyCard from '../components/PropertyCard';
 
@@ -382,6 +380,7 @@
 //                 }
 //               />
 //             </div>
+            
 //             {/* BUTTONS */}
 //             <div className="modal-actions">
 
@@ -509,17 +508,61 @@
 
 
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import PropertyCard from '../components/PropertyCard';
 
 type Property = {
   id: number;
-  property_name: string;
-  location: string;
+  property_address: string;
+  area_sqft: number | null;
+  property_name?: string | null;
+  location?: string | null;
   starting_bid: number;
-  current_bid: number;
+  current_bid: number | null;
+  auction_start_date: string | null;
+  auction_end_date: string | null;
   bidder_count: number;
   is_active: boolean;
+  created_by?: number;
+  created_at?: string;
+  updated_at?: string | null;
+};
+
+type PropertyForm = {
+  property_address: string;
+  area_sqft: string;
+  starting_bid: string;
+  auction_start_date: string;
+  auction_end_date: string;
+};
+
+const initialPropertyForm: PropertyForm = {
+  property_address: '',
+  area_sqft: '',
+  starting_bid: '',
+  auction_start_date: '',
+  auction_end_date: ''
+};
+
+// Convert a local datetime input into a timezone-aware ISO timestamp.
+const toISOString = (value: string): string => {
+  return new Date(value).toISOString();
+};
+
+// Convert a server ISO timestamp into the format required by
+// an HTML datetime-local input, using the admin's local timezone.
+const toLocalDateTime = (value: string | null | undefined): string => {
+  if (!value) return '';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return '';
+
+  const offset = date.getTimezoneOffset() * 60000;
+
+  return new Date(date.getTime() - offset)
+    .toISOString()
+    .slice(0, 16);
 };
 
 const AdminDashboard = () => {
@@ -530,11 +573,15 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [propertiesLoading, setPropertiesLoading] = useState(true);
 
-  const [newProperty, setNewProperty] = useState({
-    property_name: '',
-    location: '',
-    starting_bid: '',
+  const [newProperty, setNewProperty] = useState<PropertyForm>({
+    ...initialPropertyForm
   });
+
+  const [selectedNotice, setSelectedNotice] = useState<File | null>(null);
+  const [editSelectedNotice, setEditSelectedNotice] = useState<File | null>(null);
+
+  const noticeInputRef = useRef<HTMLInputElement>(null);
+  const editNoticeInputRef = useRef<HTMLInputElement>(null);
 
   const API_URL = 'http://localhost:8001';
 
@@ -556,31 +603,71 @@ const AdminDashboard = () => {
 
     } catch (error) {
       console.error('Error fetching properties:', error);
+      alert('Unable to load properties. Please refresh the page.');
 
     } finally {
       setPropertiesLoading(false);
     }
   };
 
-  // ADD PROPERTY
-  const handleAddProperty = async () => {
-
-    // Validate required fields
-    if (
-      !newProperty.property_name.trim() ||
-      !newProperty.location.trim() ||
-      !newProperty.starting_bid.trim()
-    ) {
-      alert('Please fill Property Name, Location and Starting Bid.');
-      return;
+  // Validate the property form before submitting.
+  const validatePropertyForm = (form: PropertyForm): boolean => {
+    if (!form.property_address.trim()) {
+      alert('Please enter the complete property address.');
+      return false;
     }
 
-    const startingBid = parseFloat(newProperty.starting_bid);
+    if (!form.area_sqft.trim()) {
+      alert('Please enter the property area in square feet.');
+      return false;
+    }
+
+    const area = Number(form.area_sqft);
+
+    if (!Number.isFinite(area) || area <= 0) {
+      alert('Please enter a valid property area greater than zero.');
+      return false;
+    }
+
+    if (!form.starting_bid.trim()) {
+      alert('Please enter the starting bid amount.');
+      return false;
+    }
+
+    const startingBid = Number(form.starting_bid);
 
     if (!Number.isFinite(startingBid) || startingBid <= 0) {
-      alert('Please enter a valid Starting Bid amount.');
-      return;
+      alert('Please enter a valid starting bid amount.');
+      return false;
     }
+
+    if (!form.auction_start_date || !form.auction_end_date) {
+      alert('Please select both auction starting and ending dates.');
+      return false;
+    }
+
+    const startDate = new Date(form.auction_start_date);
+    const endDate = new Date(form.auction_end_date);
+
+    if (
+      Number.isNaN(startDate.getTime()) ||
+      Number.isNaN(endDate.getTime())
+    ) {
+      alert('Please enter valid auction dates and times.');
+      return false;
+    }
+
+    if (endDate <= startDate) {
+      alert('Auction ending date and time must be later than the starting date and time.');
+      return false;
+    }
+
+    return true;
+  };
+
+  // ADD PROPERTY
+  const handleAddProperty = async () => {
+    if (!validatePropertyForm(newProperty)) return;
 
     setLoading(true);
 
@@ -591,30 +678,28 @@ const AdminDashboard = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          property_name: newProperty.property_name.trim(),
-          location: newProperty.location.trim(),
-          starting_bid: startingBid,
+          property_address: newProperty.property_address.trim(),
+          area_sqft: Number(newProperty.area_sqft),
+          starting_bid: Number(newProperty.starting_bid),
+          auction_start_date: toISOString(newProperty.auction_start_date),
+          auction_end_date: toISOString(newProperty.auction_end_date)
         }),
       });
 
       if (response.ok) {
-
         await fetchProperties();
 
         setShowAddModal(false);
+        setNewProperty({ ...initialPropertyForm });
+        setSelectedNotice(null);
 
-        setNewProperty({
-          property_name: '',
-          location: '',
-          starting_bid: '',
-        });
+        if (noticeInputRef.current) {
+          noticeInputRef.current.value = '';
+        }
 
         alert('Property added successfully!');
 
-      // } else {
-      //   const error = await response.json();
-      //   alert(error.detail || 'Failed to add property');
-    }else {
+      } else {
         const error = await response.json();
 
         console.error('Add Property API Error:', error);
@@ -624,12 +709,12 @@ const AdminDashboard = () => {
             ? error.detail
             : JSON.stringify(error.detail || error, null, 2);
 
-        alert(errorMessage || 'Failed to add property');
+        alert(errorMessage || 'Failed to add property.');
       }
 
     } catch (error) {
       console.error('Error adding property:', error);
-      alert('Network error. Please try again.');
+      alert('Network error. Please check your connection and try again.');
 
     } finally {
       setLoading(false);
@@ -638,7 +723,6 @@ const AdminDashboard = () => {
 
   // DELETE PROPERTY
   const handleDeleteProperty = async (id: number) => {
-
     if (!confirm('Are you sure you want to delete this property?')) return;
 
     try {
@@ -650,7 +734,8 @@ const AdminDashboard = () => {
         await fetchProperties();
         alert('Property deleted successfully!');
       } else {
-        alert('Failed to delete property');
+        const error = await response.json();
+        alert(error.detail || 'Failed to delete property.');
       }
 
     } catch (error) {
@@ -659,16 +744,47 @@ const AdminDashboard = () => {
     }
   };
 
+  // Open the edit modal with the selected property's existing details.
+  const openEditModal = (id: number) => {
+    const prop = properties.find(p => p.id === id);
+
+    if (!prop) {
+      alert('Property details could not be found.');
+      return;
+    }
+
+    setEditingProperty({
+      ...prop,
+      property_address: prop.property_address || prop.property_name || '',
+      area_sqft: prop.area_sqft ?? null,
+      auction_start_date: prop.auction_start_date || null,
+      auction_end_date: prop.auction_end_date || null
+    });
+
+    setEditSelectedNotice(null);
+
+    if (editNoticeInputRef.current) {
+      editNoticeInputRef.current.value = '';
+    }
+
+    setShowEditModal(true);
+  };
+
   // EDIT PROPERTY
   const handleEditProperty = async () => {
-
     if (!editingProperty) return;
 
+    if (!editingProperty.property_address.trim()) {
+      alert('Please enter the complete property address.');
+      return;
+    }
+
     if (
-      !editingProperty.property_name.trim() ||
-      !editingProperty.location.trim()
+      editingProperty.area_sqft === null ||
+      !Number.isFinite(Number(editingProperty.area_sqft)) ||
+      Number(editingProperty.area_sqft) <= 0
     ) {
-      alert('Please fill all fields');
+      alert('Please enter a valid property area greater than zero.');
       return;
     }
 
@@ -676,7 +792,27 @@ const AdminDashboard = () => {
       !Number.isFinite(editingProperty.starting_bid) ||
       editingProperty.starting_bid <= 0
     ) {
-      alert('Please enter a valid Starting Bid amount.');
+      alert('Please enter a valid starting bid amount.');
+      return;
+    }
+
+    if (
+      !editingProperty.auction_start_date ||
+      !editingProperty.auction_end_date
+    ) {
+      alert('Please configure both auction starting and ending dates.');
+      return;
+    }
+
+    const startDate = new Date(editingProperty.auction_start_date);
+    const endDate = new Date(editingProperty.auction_end_date);
+
+    if (
+      Number.isNaN(startDate.getTime()) ||
+      Number.isNaN(endDate.getTime()) ||
+      endDate <= startDate
+    ) {
+      alert('Auction ending date and time must be later than the starting date and time.');
       return;
     }
 
@@ -691,9 +827,11 @@ const AdminDashboard = () => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            property_name: editingProperty.property_name,
-            location: editingProperty.location,
-            starting_bid: editingProperty.starting_bid,
+            property_address: editingProperty.property_address.trim(),
+            area_sqft: Number(editingProperty.area_sqft),
+            starting_bid: Number(editingProperty.starting_bid),
+            auction_start_date: toISOString(editingProperty.auction_start_date),
+            auction_end_date: toISOString(editingProperty.auction_end_date)
           }),
         }
       );
@@ -703,11 +841,19 @@ const AdminDashboard = () => {
 
         setShowEditModal(false);
         setEditingProperty(null);
+        setEditSelectedNotice(null);
 
-        alert('Property updated successfully!');
+        alert('Property details updated successfully!');
 
       } else {
-        alert('Failed to update property');
+        const error = await response.json();
+
+        const errorMessage =
+          typeof error.detail === 'string'
+            ? error.detail
+            : JSON.stringify(error.detail || error, null, 2);
+
+        alert(errorMessage || 'Failed to update property.');
       }
 
     } catch (error) {
@@ -721,11 +867,14 @@ const AdminDashboard = () => {
 
   // VIEW BIDDERS
   const handleViewBidders = async (id: number) => {
-
     try {
       const response = await fetch(
         `${API_URL}/api/properties/${id}/bidders`
       );
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch bidders');
+      }
 
       const bidders = await response.json();
 
@@ -743,7 +892,38 @@ const AdminDashboard = () => {
 
     } catch (error) {
       console.error('Error fetching bidders:', error);
-      alert('Error fetching bidders');
+      alert('Error fetching bidders. Please try again.');
+    }
+  };
+
+  // Handle notice file selection.
+  // This only selects the file locally; it does not upload it.
+  const handleNoticeSelection = (
+    event: React.ChangeEvent<HTMLInputElement>,
+    isEdit: boolean = false
+  ) => {
+    const file = event.target.files?.[0] || null;
+
+    if (!file) return;
+
+    const allowedExtensions = /\.(pdf|doc|docx)$/i;
+
+    if (!allowedExtensions.test(file.name)) {
+      alert('Please select a PDF, DOC, or DOCX document.');
+      event.target.value = '';
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert('The selected document must be 10 MB or smaller.');
+      event.target.value = '';
+      return;
+    }
+
+    if (isEdit) {
+      setEditSelectedNotice(file);
+    } else {
+      setSelectedNotice(file);
     }
   };
 
@@ -764,8 +944,6 @@ const AdminDashboard = () => {
             </button>
           </div>
 
-          {/* PROPERTY GRID */}
-          
           {/* PROPERTY GRID */}
 
           {propertiesLoading ? (
@@ -799,29 +977,27 @@ const AdminDashboard = () => {
                 <PropertyCard
                   key={property.id}
                   id={property.id}
-                  propertyName={property.property_name}
-                  location={property.location}
-                  images={[]}
+                  propertyName={
+                    property.property_address || property.property_name || 'Property'
+                  }
+                  location={
+                    property.area_sqft !== null && property.area_sqft !== undefined
+                      ? `${property.area_sqft.toLocaleString()} sq. ft.`
+                      : property.location || 'Area not specified'
+                  }
+                  
                   startingBid={property.starting_bid}
-                  currentBid={property.current_bid}
+                  currentBid={property.current_bid ?? property.starting_bid}
                   bidders={property.bidder_count}
                   isAdmin={true}
                   onDelete={handleDeleteProperty}
-                  onEdit={(id) => {
-                    const prop = properties.find(p => p.id === id);
-
-                    if (prop) {
-                      setEditingProperty(prop);
-                      setShowEditModal(true);
-                    }
-                  }}
+                  onEdit={openEditModal}
                   onViewBidders={handleViewBidders}
                 />
               ))}
             </div>
 
           )}
-
 
         </div>
       </div>
@@ -831,73 +1007,228 @@ const AdminDashboard = () => {
 
         <div
           className="modal-overlay"
-          onClick={() => setShowAddModal(false)}
+          onClick={() => {
+            if (!loading) {
+              setShowAddModal(false);
+              setSelectedNotice(null);
+            }
+          }}
         >
           <div
-            className="modal-content"
+            className="modal-content property-form-modal"
             onClick={(e) => e.stopPropagation()}
           >
 
-            <h2>Add New Property</h2>
+            <div className="property-form-heading">
+              <div>
+                <h2>Add New Property</h2>
+                <p>Enter the property information and auction schedule.</p>
+              </div>
 
-            {/* PROPERTY NAME */}
-            <div className="form-group">
-              <label>Property Name</label>
-
-              <input
-                type="text"
-                placeholder="Enter property name"
-                value={newProperty.property_name}
-                onChange={(e) =>
-                  setNewProperty({
-                    ...newProperty,
-                    property_name: e.target.value,
-                  })
-                }
-              />
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => {
+                  setShowAddModal(false);
+                  setSelectedNotice(null);
+                }}
+                disabled={loading}
+                aria-label="Close add property form"
+              >
+                ×
+              </button>
             </div>
 
-            {/* LOCATION */}
-            <div className="form-group">
-              <label>Location</label>
+            <div className="property-form-section">
+              <h3>Property Information</h3>
 
-              <input
-                type="text"
-                placeholder="Enter property location"
-                value={newProperty.location}
-                onChange={(e) =>
-                  setNewProperty({
-                    ...newProperty,
-                    location: e.target.value,
-                  })
-                }
-              />
+              {/* PROPERTY ADDRESS */}
+              <div className="form-group">
+                <label htmlFor="property-address">
+                  Property Address <span className="required-mark">*</span>
+                </label>
+
+                <input
+                  id="property-address"
+                  type="text"
+                  placeholder="Enter complete property address"
+                  value={newProperty.property_address}
+                  onChange={(e) =>
+                    setNewProperty({
+                      ...newProperty,
+                      property_address: e.target.value
+                    })
+                  }
+                  maxLength={500}
+                />
+              </div>
+
+              {/* AREA */}
+              <div className="form-group">
+                <label htmlFor="property-area">
+                  Area (in sq. ft.) <span className="required-mark">*</span>
+                </label>
+
+                <input
+                  id="property-area"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="Enter property area in square feet"
+                  value={newProperty.area_sqft}
+                  onChange={(e) =>
+                    setNewProperty({
+                      ...newProperty,
+                      area_sqft: e.target.value
+                    })
+                  }
+                />
+              </div>
+
+              {/* STARTING BID */}
+              <div className="form-group">
+                <label htmlFor="starting-bid">
+                  Starting Bid (₹) <span className="required-mark">*</span>
+                </label>
+
+                <input
+                  id="starting-bid"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="Enter starting bid amount"
+                  value={newProperty.starting_bid}
+                  onChange={(e) =>
+                    setNewProperty({
+                      ...newProperty,
+                      starting_bid: e.target.value
+                    })
+                  }
+                />
+              </div>
             </div>
 
-            {/* STARTING BID */}
-            <div className="form-group">
-              <label>Starting Bid (₹)</label>
+            {/* AUCTION SCHEDULE */}
+            <div className="property-form-section">
+              <h3>Auction Schedule</h3>
+
+              <p className="form-section-description">
+                Set the period during which users will be allowed to place bids.
+              </p>
+
+              <div className="auction-date-grid">
+
+                <div className="form-group">
+                  <label htmlFor="auction-start">
+                    Auction Starting Date &amp; Time{' '}
+                    <span className="required-mark">*</span>
+                  </label>
+
+                  <input
+                    id="auction-start"
+                    type="datetime-local"
+                    value={newProperty.auction_start_date}
+                    onChange={(e) =>
+                      setNewProperty({
+                        ...newProperty,
+                        auction_start_date: e.target.value
+                      })
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="auction-end">
+                    Auction Ending Date &amp; Time{' '}
+                    <span className="required-mark">*</span>
+                  </label>
+
+                  <input
+                    id="auction-end"
+                    type="datetime-local"
+                    min={newProperty.auction_start_date || undefined}
+                    value={newProperty.auction_end_date}
+                    onChange={(e) =>
+                      setNewProperty({
+                        ...newProperty,
+                        auction_end_date: e.target.value
+                      })
+                    }
+                  />
+                </div>
+
+              </div>
+
+              <div className="auction-info-note">
+                <span>ⓘ</span>
+                Bidding will only be permitted between the configured starting
+                and ending date and time.
+              </div>
+            </div>
+
+            {/* IMPORTANT NOTICE */}
+            <div className="property-form-section">
+              <h3>Important Notice</h3>
+
+              <p className="form-section-description">
+                Select an official notice document for this property.
+              </p>
 
               <input
-                type="number"
-                min="1"
-                placeholder="Enter starting bid amount"
-                value={newProperty.starting_bid}
-                onChange={(e) =>
-                  setNewProperty({
-                    ...newProperty,
-                    starting_bid: e.target.value,
-                  })
-                }
+                ref={noticeInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx"
+                className="notice-hidden-input"
+                onChange={(e) => handleNoticeSelection(e)}
               />
+
+              <div className="notice-upload-area">
+                <div className="notice-upload-icon">📄</div>
+
+                <div className="notice-upload-details">
+                  <strong>
+                    {selectedNotice
+                      ? selectedNotice.name
+                      : 'Choose Important Notice'}
+                  </strong>
+
+                  <span>
+                    {selectedNotice
+                      ? `${(selectedNotice.size / 1024 / 1024).toFixed(2)} MB · Selected locally`
+                      : 'PDF, DOC or DOCX · Maximum 10 MB'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className="notice-select-btn"
+                  onClick={() => noticeInputRef.current?.click()}
+                >
+                  {selectedNotice ? 'Change File' : 'Choose File'}
+                </button>
+              </div>
+
+              <p className="notice-upload-disclaimer">
+                The document is only selected on this screen. It will not be
+                uploaded or saved at this stage.
+              </p>
             </div>
-            
+
             {/* BUTTONS */}
             <div className="modal-actions">
 
               <button
                 className="cancel-btn"
-                onClick={() => setShowAddModal(false)}
+                onClick={() => {
+                  setShowAddModal(false);
+                  setNewProperty({ ...initialPropertyForm });
+                  setSelectedNotice(null);
+
+                  if (noticeInputRef.current) {
+                    noticeInputRef.current.value = '';
+                  }
+                }}
+                disabled={loading}
               >
                 Cancel
               </button>
@@ -907,7 +1238,7 @@ const AdminDashboard = () => {
                 onClick={handleAddProperty}
                 disabled={loading}
               >
-                {loading ? 'Adding...' : 'Add Property'}
+                {loading ? 'Adding Property...' : 'Add Property'}
               </button>
 
             </div>
@@ -922,62 +1253,214 @@ const AdminDashboard = () => {
 
         <div
           className="modal-overlay"
-          onClick={() => setShowEditModal(false)}
+          onClick={() => {
+            if (!loading) {
+              setShowEditModal(false);
+              setEditingProperty(null);
+              setEditSelectedNotice(null);
+            }
+          }}
         >
           <div
-            className="modal-content"
+            className="modal-content property-form-modal"
             onClick={(e) => e.stopPropagation()}
           >
 
-            <h2>Edit Property</h2>
+            <div className="property-form-heading">
+              <div>
+                <h2>Edit Property</h2>
+                <p>Update the property information and auction schedule.</p>
+              </div>
 
-            {/* PROPERTY NAME */}
-            <div className="form-group">
-              <label>Property Name</label>
-
-              <input
-                type="text"
-                value={editingProperty.property_name}
-                onChange={(e) =>
-                  setEditingProperty({
-                    ...editingProperty,
-                    property_name: e.target.value,
-                  })
-                }
-              />
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => {
+                  setShowEditModal(false);
+                  setEditingProperty(null);
+                  setEditSelectedNotice(null);
+                }}
+                disabled={loading}
+                aria-label="Close edit property form"
+              >
+                ×
+              </button>
             </div>
 
-            {/* LOCATION */}
-            <div className="form-group">
-              <label>Location</label>
+            <div className="property-form-section">
+              <h3>Property Information</h3>
 
-              <input
-                type="text"
-                value={editingProperty.location}
-                onChange={(e) =>
-                  setEditingProperty({
-                    ...editingProperty,
-                    location: e.target.value,
-                  })
-                }
-              />
+              {/* PROPERTY ADDRESS */}
+              <div className="form-group">
+                <label htmlFor="edit-property-address">
+                  Property Address <span className="required-mark">*</span>
+                </label>
+
+                <input
+                  id="edit-property-address"
+                  type="text"
+                  value={editingProperty.property_address}
+                  onChange={(e) =>
+                    setEditingProperty({
+                      ...editingProperty,
+                      property_address: e.target.value
+                    })
+                  }
+                  maxLength={500}
+                />
+              </div>
+
+              {/* AREA */}
+              <div className="form-group">
+                <label htmlFor="edit-property-area">
+                  Area (in sq. ft.) <span className="required-mark">*</span>
+                </label>
+
+                <input
+                  id="edit-property-area"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={editingProperty.area_sqft ?? ''}
+                  onChange={(e) =>
+                    setEditingProperty({
+                      ...editingProperty,
+                      area_sqft: e.target.value === ''
+                        ? null
+                        : Number(e.target.value)
+                    })
+                  }
+                />
+              </div>
+
+              {/* STARTING BID */}
+              <div className="form-group">
+                <label htmlFor="edit-starting-bid">
+                  Starting Bid (₹) <span className="required-mark">*</span>
+                </label>
+
+                <input
+                  id="edit-starting-bid"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={editingProperty.starting_bid}
+                  onChange={(e) =>
+                    setEditingProperty({
+                      ...editingProperty,
+                      starting_bid: Number(e.target.value)
+                    })
+                  }
+                />
+              </div>
             </div>
 
-            {/* STARTING BID */}
-            <div className="form-group">
-              <label>Starting Bid (₹)</label>
+            {/* EDIT AUCTION SCHEDULE */}
+            <div className="property-form-section">
+              <h3>Auction Schedule</h3>
+
+              <p className="form-section-description">
+                You can change the auction schedule whenever required.
+              </p>
+
+              <div className="auction-date-grid">
+
+                <div className="form-group">
+                  <label htmlFor="edit-auction-start">
+                    Auction Starting Date &amp; Time{' '}
+                    <span className="required-mark">*</span>
+                  </label>
+
+                  <input
+                    id="edit-auction-start"
+                    type="datetime-local"
+                    value={toLocalDateTime(editingProperty.auction_start_date)}
+                    onChange={(e) =>
+                      setEditingProperty({
+                        ...editingProperty,
+                        auction_start_date: e.target.value
+                          ? toISOString(e.target.value)
+                          : null
+                      })
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="edit-auction-end">
+                    Auction Ending Date &amp; Time{' '}
+                    <span className="required-mark">*</span>
+                  </label>
+
+                  <input
+                    id="edit-auction-end"
+                    type="datetime-local"
+                    value={toLocalDateTime(editingProperty.auction_end_date)}
+                    onChange={(e) =>
+                      setEditingProperty({
+                        ...editingProperty,
+                        auction_end_date: e.target.value
+                          ? toISOString(e.target.value)
+                          : null
+                      })
+                    }
+                  />
+                </div>
+
+              </div>
+
+              <div className="auction-info-note">
+                <span>ⓘ</span>
+                Changes to the auction schedule will affect when users can
+                place bids.
+              </div>
+            </div>
+
+            {/* EDIT NOTICE SELECTION */}
+            <div className="property-form-section">
+              <h3>Important Notice</h3>
+
+              <p className="form-section-description">
+                Select a notice document if required.
+              </p>
 
               <input
-                type="number"
-                min="1"
-                value={editingProperty.starting_bid}
-                onChange={(e) =>
-                  setEditingProperty({
-                    ...editingProperty,
-                    starting_bid: parseFloat(e.target.value),
-                  })
-                }
+                ref={editNoticeInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx"
+                className="notice-hidden-input"
+                onChange={(e) => handleNoticeSelection(e, true)}
               />
+
+              <div className="notice-upload-area">
+                <div className="notice-upload-icon">📄</div>
+
+                <div className="notice-upload-details">
+                  <strong>
+                    {editSelectedNotice
+                      ? editSelectedNotice.name
+                      : 'Choose Important Notice'}
+                  </strong>
+
+                  <span>
+                    {editSelectedNotice
+                      ? `${(editSelectedNotice.size / 1024 / 1024).toFixed(2)} MB · Selected locally`
+                      : 'PDF, DOC or DOCX · Maximum 10 MB'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className="notice-select-btn"
+                  onClick={() => editNoticeInputRef.current?.click()}
+                >
+                  Choose File
+                </button>
+              </div>
+
+              <p className="notice-upload-disclaimer">
+                File selection only. No document is uploaded or saved.
+              </p>
             </div>
 
             {/* BUTTONS */}
@@ -985,7 +1468,12 @@ const AdminDashboard = () => {
 
               <button
                 className="cancel-btn"
-                onClick={() => setShowEditModal(false)}
+                onClick={() => {
+                  setShowEditModal(false);
+                  setEditingProperty(null);
+                  setEditSelectedNotice(null);
+                }}
+                disabled={loading}
               >
                 Cancel
               </button>
@@ -995,7 +1483,7 @@ const AdminDashboard = () => {
                 onClick={handleEditProperty}
                 disabled={loading}
               >
-                {loading ? 'Updating...' : 'Update Property'}
+                {loading ? 'Updating Property...' : 'Save Changes'}
               </button>
 
             </div>
@@ -1010,6 +1498,7 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+
 
 
 

@@ -61,7 +61,7 @@ a {
   background: rgba(201, 182, 182, 0.05);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(255,255,255,0.1);
-  position: sticky;
+  /* position: sticky; */
   top: 0;
   z-index: 999;
   flex-shrink: 0;
@@ -137,120 +137,163 @@ a {
    HERO SECTION
 ========================= */
 
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
 .hero-section {
   min-height: 100vh;
+  min-height: 100svh;
+
   display: flex;
   justify-content: center;
   align-items: center;
+
   text-align: center;
-  padding: 40px;
+
+  padding: 80px 30px;
+
   position: relative;
   overflow: hidden;
+
   background:
-    linear-gradient(rgba(238, 214, 214, 0.8), rgba(59, 55, 55, 0.65)),
-    url('https://plus.unsplash.com/premium_photo-1697730332011-11f027c6aa60?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+    linear-gradient(
+      rgba(238, 214, 214, 0.8),
+      rgba(59, 55, 55, 0.65)
+    ),
+    url('../images/home_page.jpg');
+
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
-/* .hero-section::before {
-  content: '';
-  position: absolute;
-  width: 300px;
-  height: 500px;
-  border-radius: 50%;
-  filter: blur(120px);
-  top: -150px;
-  left: -150px;
-} */
-
-.hero-section::after {
-  content: '';
-  position: absolute;
-  width: 300px;
-  height: 500px;
-  border-radius: 50%;
-  filter: blur(120px);
-  bottom: -120px;
-  right: -120px;
-}
-
-.hero-section h1 {
-  font-size: 5rem;
-  padding-bottom: 100px;
-  font-weight: 700;
-  line-height: 1.1;
+/* Hero Content */
+.hero-section > div {
+  width: 100%;
   max-width: 1100px;
   margin: auto;
+}
+
+/* Hero Heading */
+.hero-section h1 {
+  font-size: clamp(2.2rem, 5vw, 5rem);
+
+  padding-bottom: 40px;
+
+  font-weight: 700;
+  line-height: 1.15;
+
+  max-width: 1100px;
+  margin: auto;
+
   position: relative;
   z-index: 2;
 }
 
+/* Hero Description */
 .hero-section p {
-  margin-top: 30px;
-  font-size: 1.3rem;
+  margin: 20px auto 0;
+
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+
   font-weight: 500;
-  line-height: 2;
+  line-height: 1.8;
+
   color: rgba(0, 0, 0, 0.82);
+
   max-width: 950px;
-  margin-left: auto;
-  margin-right: auto;
+
   position: relative;
   z-index: 2;
 }
 
+/* Hero Button */
 .hero-btn {
-  margin-top: 45px;
-  padding: 18px 38px;
+  margin-top: 35px;
+
+  padding: 17px 35px;
+
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #112b32, #09488f);
+
+  background: linear-gradient(
+    135deg,
+    #112b32,
+    #09488f
+  );
+
   color: white;
+
   font-size: 1rem;
   font-weight: 600;
+
   cursor: pointer;
-  transition: 0.3s ease;
+
+  transition: all 0.3s ease;
+
   position: relative;
   z-index: 2;
 }
 
 .hero-btn:hover {
   transform: translateY(-4px);
+
   box-shadow:
     0 1px 10px #112b32,
-    0 1px 10px rgba(0,191,255,0.25);
+    0 1px 10px rgba(0, 191, 255, 0.25);
 }
 
-/* =========================
-   PAGE STYLING
-========================= */
+.hero-btn:active {
+  transform: translateY(-1px);
+}
+
+.hero-btn:focus-visible {
+  outline: 3px solid #09488f;
+  outline-offset: 4px;
+}
+
+
+/* =========================================
+   PAGE CONTAINER
+========================================= */
 
 .page-container {
   width: 100%;
   max-width: 1200px;
+
   margin: auto;
+
   padding: 100px 30px;
 }
 
 .page-container h1 {
   text-align: center;
-  font-size: 3.5rem;
+
+  font-size: clamp(2rem, 4vw, 3.5rem);
+
   margin-bottom: 50px;
+
   font-weight: 700;
 }
 
 .page-container h2 {
   margin-top: 40px;
   margin-bottom: 15px;
+
   color: #00bfff;
-  font-size: 1.7rem;
+
+  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
 }
 
 .page-container p {
   line-height: 2;
-  font-size: 1.08rem;
-  color: rgba(255,255,255,0.9);
+
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+
+  color: rgba(255, 255, 255, 0.9);
+
   margin-bottom: 20px;
 }
 
@@ -261,50 +304,262 @@ a {
 
 .page-container li {
   margin-bottom: 12px;
+
   line-height: 1.8;
-  color: rgba(255,255,255,0.9);
+
+  color: rgba(255, 255, 255, 0.9);
 }
 
-/* =========================
+
+/* =========================================
    ABOUT PAGE
-========================= */
+========================================= */
 
 .about-page {
-  
-  
-  min-height: 100dvh;
-  
-  /* display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center; */
-  position: relative;
-  overflow: hidden;
-  background:
-    linear-gradient(rgba(238, 214, 214, 0.8), rgba(59, 55, 55, 0.65)),
-    url('https://plus.unsplash.com/premium_photo-1697730332011-11f027c6aa60?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
-
-  background-size: cover;
-  background-position: center;
-  /* background-attachment: fixed; */
-  }
-
-/* =========================
-   CONTACT PAGE
-========================= */
-
-.contact-page {
   min-height: 100vh;
+  min-height: 100svh;
+
   position: relative;
   overflow: hidden;
-  line-height: 0%;
+
   background:
-    linear-gradient(rgba(238, 214, 214, 0.8), rgba(59, 55, 55, 0.65)),
-    url('https://plus.unsplash.com/premium_photo-1697730332011-11f027c6aa60?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+    linear-gradient(
+      rgba(238, 214, 214, 0.8),
+      rgba(59, 55, 55, 0.65)
+    ),
+    url('../images/home_page.jpg');
+
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
+
+
+/* =========================================
+   CONTACT PAGE
+========================================= */
+
+.contact-page {
+  min-height: 100vh;
+  min-height: 100svh;
+
+  position: relative;
+  overflow: hidden;
+
+  line-height: normal;
+
+  background:
+    linear-gradient(
+      rgba(238, 214, 214, 0.8),
+      rgba(59, 55, 55, 0.65)
+    ),
+    url('../images/home_page.jpg');
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+
+/* =========================================
+   TABLET RESPONSIVENESS
+   601px - 992px
+========================================= */
+
+@media screen and (max-width: 992px) {
+
+  /* Hero */
+  .hero-section {
+    padding: 90px 35px;
+    background-position: center;
+  }
+
+  .hero-section h1 {
+    font-size: clamp(2.5rem, 6vw, 3.8rem);
+    padding-bottom: 30px;
+  }
+
+  .hero-section p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+  }
+
+  .hero-btn {
+    margin-top: 30px;
+  }
+
+  /* Page Container */
+  .page-container {
+    padding: 75px 30px;
+  }
+
+  .page-container h1 {
+    margin-bottom: 35px;
+  }
+
+  /* About */
+  .about-page {
+    background-position: center;
+  }
+
+  /* Contact */
+  .contact-page {
+    background-position: center;
+  }
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+   600px and below
+========================================= */
+
+@media screen and (max-width: 600px) {
+
+  /* Hero Section */
+  .hero-section {
+    min-height: 85vh;
+    min-height: 85svh;
+
+    padding: 100px 20px 60px;
+
+    background-position: center center;
+  }
+
+  .hero-section > div {
+    width: 100%;
+  }
+
+  /* Heading */
+  .hero-section h1 {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+
+    line-height: 1.2;
+
+    padding-bottom: 15px;
+
+    letter-spacing: -0.5px;
+  }
+
+  /* Description */
+  .hero-section p {
+    font-size: 0.95rem;
+
+    line-height: 1.75;
+
+    margin-top: 15px;
+
+    padding: 0 5px;
+  }
+
+  /* Button */
+  .hero-btn {
+    margin-top: 25px;
+
+    width: 100%;
+    max-width: 340px;
+
+    padding: 16px 20px;
+
+    font-size: 0.9rem;
+
+    border-radius: 10px;
+  }
+
+  /* Page Container */
+  .page-container {
+    padding: 55px 20px;
+  }
+
+  .page-container h1 {
+    font-size: 2rem;
+    margin-bottom: 30px;
+  }
+
+  .page-container h2 {
+    font-size: 1.35rem;
+    margin-top: 30px;
+  }
+
+  .page-container p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .page-container ul {
+    padding-left: 20px;
+  }
+
+  .page-container li {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  /* About Page */
+  .about-page {
+    min-height: 100vh;
+    background-position: center center;
+  }
+
+  /* Contact Page */
+  .contact-page {
+    min-height: 100vh;
+    background-position: center center;
+    line-height: normal;
+  }
+}
+
+
+/* =========================================
+   SMALL MOBILE DEVICES
+   380px and below
+========================================= */
+
+@media screen and (max-width: 380px) {
+
+  .hero-section {
+    padding: 90px 15px 50px;
+  }
+
+  .hero-section h1 {
+    font-size: 1.9rem;
+    line-height: 1.2;
+  }
+
+  .hero-section p {
+    font-size: 0.88rem;
+  }
+
+  .hero-btn {
+    font-size: 0.85rem;
+    padding: 14px 15px;
+  }
+
+  .page-container {
+    padding: 45px 15px;
+  }
+
+  .page-container h1 {
+    font-size: 1.75rem;
+  }
+}
+
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hero-btn {
+    transition: none;
+  }
+
+  .hero-btn:hover {
+    transform: none;
+  }
+}
+
 
 /* =========================
    OVERLAY
@@ -380,7 +635,8 @@ a {
   
   background:
     linear-gradient(rgba(238, 214, 214, 0.8), rgba(59, 55, 55, 0.65)),
-    url('https://images.pexels.com/photos/5562362/pexels-photo-5562362.jpeg?auto=compress&cs=tinysrgb&w=1920');
+    /* url('https://images.pexels.com/photos/5562362/pexels-photo-5562362.jpeg?auto=compress&cs=tinysrgb&w=1920'); */
+    url('../images/auth_img.jpg');
 }
 
 .auth-box {
@@ -709,6 +965,207 @@ a {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 1.5rem;
+}
+
+
+
+
+
+
+
+
+/* to make user dashboard and admin dashboard responsive */
+
+/* =========================================
+   USER DASHBOARD RESPONSIVENESS
+   Only responsive adjustments
+========================================= */
+
+
+/* TABLET RESPONSIVENESS: 601px - 992px */
+@media screen and (max-width: 992px) {
+
+  .user-dashboard-container {
+    max-width: 100%;
+    padding: 2rem 25px;
+  }
+
+  .user-dashboard-header {
+    width: 100%;
+    gap: 15px;
+  }
+
+  .user-dashboard-header h1 {
+    font-size: 2.5rem;
+  }
+
+}
+
+
+/* MOBILE RESPONSIVENESS: 381px - 600px */
+
+@media screen and (max-width: 600px) {
+
+  .user-dashboard-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+
+    padding: 1.5rem 15px;
+
+    box-sizing: border-box;
+  }
+
+  .user-dashboard-header {
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+    justify-content: flex-start;
+
+    width: 100%;
+
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .user-dashboard-header h1 {
+    font-size: 2rem;
+
+    width: 100%;
+    flex: none;
+
+    text-align: left;
+    line-height: 1.2;
+  }
+
+}
+
+
+/* SMALL MOBILE RESPONSIVENESS: 380px and below */
+
+@media screen and (max-width: 380px) {
+
+  .user-dashboard-container {
+    padding: 1.2rem 12px;
+  }
+
+  .user-dashboard-header h1 {
+    font-size: 1.75rem;
+  }
+
+}
+
+
+/* EXTRA SMALL DEVICES: 320px and below */
+
+@media screen and (max-width: 320px) {
+
+  .user-dashboard-container {
+    padding: 1rem 10px;
+  }
+
+  .user-dashboard-header h1 {
+    font-size: 1.55rem;
+  }
+
+}
+
+
+
+/* =========================================
+   ADMIN DASHBOARD RESPONSIVENESS
+========================================= */
+
+
+/* TABLET: 601px - 992px */
+
+@media screen and (max-width: 992px) {
+
+    .admin-dashboard-container {
+        max-width: 100%;
+        padding: 2rem 25px;
+    }
+
+    .admin-dashboard-header {
+        width: 100%;
+        gap: 15px;
+    }
+
+    .admin-dashboard-header h1 {
+        font-size: 2.5rem;
+    }
+
+}
+
+
+/* MOBILE: 381px - 600px */
+
+@media screen and (max-width: 600px) {
+
+    .admin-dashboard-container {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+
+        padding: 1.5rem 15px;
+
+        box-sizing: border-box;
+    }
+
+    .admin-dashboard-header {
+        display: flex;
+        flex-direction: column;
+
+        align-items: flex-start;
+        justify-content: flex-start;
+
+        width: 100%;
+
+        gap: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .admin-dashboard-header h1 {
+        font-size: 2rem;
+
+        width: 100%;
+        flex: none;
+
+        text-align: left;
+        line-height: 1.2;
+    }
+
+}
+
+
+/* SMALL MOBILE: 380px and below */
+
+@media screen and (max-width: 380px) {
+
+    .admin-dashboard-container {
+        padding: 1.2rem 12px;
+    }
+
+    .admin-dashboard-header h1 {
+        font-size: 1.75rem;
+    }
+
+}
+
+
+/* EXTRA SMALL DEVICES: 320px and below */
+
+@media screen and (max-width: 320px) {
+
+    .admin-dashboard-container {
+        padding: 1rem 10px;
+    }
+
+    .admin-dashboard-header h1 {
+        font-size: 1.55rem;
+    }
+
 }
 
 

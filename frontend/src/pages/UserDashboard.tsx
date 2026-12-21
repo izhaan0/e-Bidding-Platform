@@ -1,16 +1,15 @@
 
-
 // import { useState, useEffect } from 'react';
 // import PropertyCard from '../components/PropertyCard';
 
 // type Property = {
 //   id: number;
-//   property_name: string;
-//   location: string;
-//   images: string[];
+//   property_address: string;
+//   area_sqft: number | null;
 //   starting_bid: number;
-//   current_bid: number;
+//   current_bid: number | null;
 //   bidder_count: number;
+//   is_active: boolean;
 // };
 
 // const UserDashboard = () => {
@@ -29,6 +28,11 @@
 
 //     try {
 //       const response = await fetch(`${API_URL}/api/properties/`);
+
+//       if (!response.ok) {
+//         throw new Error('Failed to fetch properties');
+//       }
+
 //       const data = await response.json();
 //       setProperties(data);
 //     } catch (error) {
@@ -39,12 +43,15 @@
 //   };
 
 //   const handlePlaceBid = async (propertyId: number, currentBid: number) => {
-//     const bidAmount = prompt(`Current bid: ₹${currentBid.toLocaleString()}\nEnter your bid amount:`);
-    
+//     const bidAmount = prompt(
+//       `Current bid: ₹${currentBid.toLocaleString()}\nEnter your bid amount:`
+//     );
+
 //     if (!bidAmount) return;
-    
+
 //     const bid = parseFloat(bidAmount);
-//     if (isNaN(bid) || bid <= currentBid) {
+
+//     if (!Number.isFinite(bid) || bid <= currentBid) {
 //       alert(`Bid must be higher than current bid: ₹${currentBid.toLocaleString()}`);
 //       return;
 //     }
@@ -52,11 +59,17 @@
 //     setLoading(true);
 
 //     try {
-//       const response = await fetch(`${API_URL}/api/properties/${propertyId}/place-bid`, {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify({ property_id: propertyId, bid_amount: bid }),
-//       });
+//       const response = await fetch(
+//         `${API_URL}/api/properties/${propertyId}/place-bid`,
+//         {
+//           method: 'POST',
+//           headers: { 'Content-Type': 'application/json' },
+//           body: JSON.stringify({
+//             property_id: propertyId,
+//             bid_amount: bid,
+//           }),
+//         }
+//       );
 
 //       if (response.ok) {
 //         await fetchProperties();
@@ -66,6 +79,7 @@
 //         alert(error.detail || 'Failed to place bid');
 //       }
 //     } catch (error) {
+//       console.error('Error placing bid:', error);
 //       alert('Network error. Please try again.');
 //     } finally {
 //       setLoading(false);
@@ -75,19 +89,28 @@
 //   const handleViewBidders = async (id: number) => {
 //     try {
 //       const response = await fetch(`${API_URL}/api/properties/${id}/bidders`);
+
+//       if (!response.ok) {
+//         throw new Error('Failed to fetch bidders');
+//       }
+
 //       const bidders = await response.json();
-      
+
 //       if (bidders.length === 0) {
 //         alert('No bidders yet for this property.');
 //         return;
 //       }
 
-//       const bidderList = bidders.map((b: any, i: number) => 
-//         `${i + 1}. ${b.user_name} - ₹${b.bid_amount.toLocaleString()}`
-//       ).join('\n');
+//       const bidderList = bidders
+//         .map(
+//           (b: any, i: number) =>
+//             `${i + 1}. ${b.user_name} - ₹${b.bid_amount.toLocaleString()}`
+//         )
+//         .join('\n');
 
 //       alert(`📋 Bidders for Property:\n\n${bidderList}`);
 //     } catch (error) {
+//       console.error('Error fetching bidders:', error);
 //       alert('Error fetching bidders');
 //     }
 //   };
@@ -95,28 +118,29 @@
 //   return (
 //     <div className="user-dashboard">
 //       <div className="user-dashboard-container">
+
 //         <div className="user-dashboard-header">
 //           <h1>User Dashboard</h1>
 //         </div>
 
 //         {propertiesLoading ? (
-
-//             <div className="empty-state">
-//               <div className="empty-state-content">
-//                 <div className="empty-property-icon">⏳</div>
-//                 <p className="empty-message">Loading properties...</p>
-//                 <p className="empty-sub-message">
-//                   Please wait while we fetch your properties.
-//                 </p>
-//               </div>
+//           <div className="empty-state">
+//             <div className="empty-state-content">
+//               <div className="empty-property-icon">⏳</div>
+//               <p className="empty-message">Loading properties...</p>
+//               <p className="empty-sub-message">
+//                 Please wait while we fetch your properties.
+//               </p>
 //             </div>
-
-//           ) : properties.length === 0 ? (
+//           </div>
+//         ) : properties.length === 0 ? (
 //           <div className="empty-state">
 //             <div className="empty-state-content">
 //               <div className="empty-icon">🏠</div>
 //               <p className="empty-message">No Properties On Lease Yet</p>
-//               <p className="coming-soon-text">✨ Check back later for new properties available for bidding ✨</p>
+//               <p className="coming-soon-text">
+//                 ✨ Check back later for new properties available for bidding ✨
+//               </p>
 //             </div>
 //           </div>
 //         ) : (
@@ -125,11 +149,14 @@
 //               <PropertyCard
 //                 key={property.id}
 //                 id={property.id}
-//                 propertyName={property.property_name}
-//                 location={property.location}
-//                 images={property.images}
+//                 propertyName={property.property_address}
+//                 location={
+//                   property.area_sqft !== null
+//                     ? `${property.area_sqft.toLocaleString()} sq. ft.`
+//                     : 'Area not specified'
+//                 }
 //                 startingBid={property.starting_bid}
-//                 currentBid={property.current_bid}
+//                 currentBid={property.current_bid ?? property.starting_bid}
 //                 bidders={property.bidder_count}
 //                 isAdmin={false}
 //                 onViewBidders={handleViewBidders}
@@ -138,6 +165,7 @@
 //             ))}
 //           </div>
 //         )}
+
 //       </div>
 //     </div>
 //   );
@@ -151,20 +179,17 @@
 
 
 
-
-
-
 import { useState, useEffect } from 'react';
 import PropertyCard from '../components/PropertyCard';
 
 type Property = {
   id: number;
-  property_name: string;
-  location: string;
-  images: string[];
+  property_address: string;
+  area_sqft: number | null;
   starting_bid: number;
-  current_bid: number;
+  current_bid: number | null;
   bidder_count: number;
+  is_active: boolean;
 };
 
 const UserDashboard = () => {
@@ -183,6 +208,11 @@ const UserDashboard = () => {
 
     try {
       const response = await fetch(`${API_URL}/api/properties/`);
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch properties');
+      }
+
       const data = await response.json();
       setProperties(data);
     } catch (error) {
@@ -193,12 +223,15 @@ const UserDashboard = () => {
   };
 
   const handlePlaceBid = async (propertyId: number, currentBid: number) => {
-    const bidAmount = prompt(`Current bid: ₹${currentBid.toLocaleString()}\nEnter your bid amount:`);
-    
+    const bidAmount = prompt(
+      `Current bid: ₹${currentBid.toLocaleString()}\nEnter your bid amount:`
+    );
+
     if (!bidAmount) return;
-    
+
     const bid = parseFloat(bidAmount);
-    if (isNaN(bid) || bid <= currentBid) {
+
+    if (!Number.isFinite(bid) || bid <= currentBid) {
       alert(`Bid must be higher than current bid: ₹${currentBid.toLocaleString()}`);
       return;
     }
@@ -206,11 +239,17 @@ const UserDashboard = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/properties/${propertyId}/place-bid`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ property_id: propertyId, bid_amount: bid }),
-      });
+      const response = await fetch(
+        `${API_URL}/api/properties/${propertyId}/place-bid`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            property_id: propertyId,
+            bid_amount: bid,
+          }),
+        }
+      );
 
       if (response.ok) {
         await fetchProperties();
@@ -220,57 +259,68 @@ const UserDashboard = () => {
         alert(error.detail || 'Failed to place bid');
       }
     } catch (error) {
+      console.error('Error placing bid:', error);
       alert('Network error. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleViewBidders = async (id: number) => {
-    try {
-      const response = await fetch(`${API_URL}/api/properties/${id}/bidders`);
-      const bidders = await response.json();
-      
-      if (bidders.length === 0) {
-        alert('No bidders yet for this property.');
-        return;
-      }
+  // const handleViewBidders = async (id: number) => {
+  //   try {
+  //     const response = await fetch(`${API_URL}/api/properties/${id}/bidders`);
 
-      const bidderList = bidders.map((b: any, i: number) => 
-        `${i + 1}. ${b.user_name} - ₹${b.bid_amount.toLocaleString()}`
-      ).join('\n');
+  //     if (!response.ok) {
+  //       throw new Error('Failed to fetch bidders');
+  //     }
 
-      alert(`📋 Bidders for Property:\n\n${bidderList}`);
-    } catch (error) {
-      alert('Error fetching bidders');
-    }
-  };
+  //     const bidders = await response.json();
+
+  //     if (bidders.length === 0) {
+  //       alert('No bidders yet for this property.');
+  //       return;
+  //     }
+
+  //     const bidderList = bidders
+  //       .map(
+  //         (b: any, i: number) =>
+  //           `${i + 1}. ${b.user_name} - ₹${b.bid_amount.toLocaleString()}`
+  //       )
+  //       .join('\n');
+
+  //     alert(`📋 Bidders for Property:\n\n${bidderList}`);
+  //   } catch (error) {
+  //     console.error('Error fetching bidders:', error);
+  //     alert('Error fetching bidders');
+  //   }
+  // };
 
   return (
     <div className="user-dashboard">
       <div className="user-dashboard-container">
+
         <div className="user-dashboard-header">
           <h1>User Dashboard</h1>
         </div>
 
         {propertiesLoading ? (
-
-            <div className="empty-state">
-              <div className="empty-state-content">
-                <div className="empty-property-icon">⏳</div>
-                <p className="empty-message">Loading properties...</p>
-                <p className="empty-sub-message">
-                  Please wait while we fetch your properties.
-                </p>
-              </div>
+          <div className="empty-state">
+            <div className="empty-state-content">
+              <div className="empty-property-icon">⏳</div>
+              <p className="empty-message">Loading properties...</p>
+              <p className="empty-sub-message">
+                Please wait while we fetch your properties.
+              </p>
             </div>
-
-          ) : properties.length === 0 ? (
+          </div>
+        ) : properties.length === 0 ? (
           <div className="empty-state">
             <div className="empty-state-content">
               <div className="empty-icon">🏠</div>
               <p className="empty-message">No Properties On Lease Yet</p>
-              <p className="coming-soon-text">✨ Check back later for new properties available for bidding ✨</p>
+              <p className="coming-soon-text">
+                ✨ Check back later for new properties available for bidding ✨
+              </p>
             </div>
           </div>
         ) : (
@@ -279,19 +329,23 @@ const UserDashboard = () => {
               <PropertyCard
                 key={property.id}
                 id={property.id}
-                propertyName={property.property_name}
-                location={property.location}
-                images={property.images}
+                propertyName={property.property_address}
+                location={
+                  property.area_sqft !== null
+                    ? `${property.area_sqft.toLocaleString()} sq. ft.`
+                    : 'Area not specified'
+                }
                 startingBid={property.starting_bid}
-                currentBid={property.current_bid}
+                currentBid={property.current_bid ?? property.starting_bid}
                 bidders={property.bidder_count}
                 isAdmin={false}
-                onViewBidders={handleViewBidders}
+                // onViewBidders={handleViewBidders}
                 onPlaceBid={handlePlaceBid}
               />
             ))}
           </div>
         )}
+
       </div>
     </div>
   );

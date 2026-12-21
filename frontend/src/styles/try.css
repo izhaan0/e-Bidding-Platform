@@ -1,0 +1,351 @@
+/* =========================================
+   HERO SECTION - Delhi Waqf e-Bidding Portal
+   Keeps the original background image, adds a soft
+   light overlay for readability + a frosted content card.
+   ========================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
+
+.hero-section {
+  --navy-900: #0a1f44;
+  --navy-600: #173f80;
+  --navy-500: #1d4f9c;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 90px;
+  font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+
+  /* Background image (path is relative to this CSS file) */
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(236, 232, 244, 0.18) 45%,
+      rgba(10, 31, 68, 0.28) 100%
+    ),
+    url("../images/home_page.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Soft vignette so the center content pops */
+.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0) 65%
+  );
+  pointer-events: none;
+}
+
+/* ---------- Content card (the motion.div) ---------- */
+.hero-section > div {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  padding: 56px 48px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background: rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 28px;
+  box-shadow:
+    0 30px 70px rgba(10, 31, 68, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Gold accent line on top of the card */
+.hero-section > div::before {
+  content: "";
+  width: 80px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  margin-bottom: 28px;
+}
+
+/* ---------- Heading ---------- */
+.hero-section h1 {
+  margin: 0 0 22px;
+  font-size: clamp(2.1rem, 5vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--navy-900);
+  text-wrap: balance;
+}
+
+/* ---------- Description ---------- */
+.hero-section p {
+  margin: 0 0 38px;
+  max-width: 700px;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.75;
+  color: #1a2a47;
+  text-wrap: pretty;
+}
+
+/* ---------- Button ---------- */
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 40px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-500) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow:
+    0 12px 28px rgba(10, 31, 68, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.hero-btn::after {
+  content: "\2192";
+  font-size: 1.15rem;
+  transition: transform 0.25s ease;
+}
+
+.hero-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.12);
+  box-shadow:
+    0 18px 38px rgba(10, 31, 68, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.hero-btn:hover::after {
+  transform: translateX(5px);
+}
+
+.hero-btn:active {
+  transform: translateY(-1px);
+}
+
+.hero-btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 100px 16px 60px;
+    min-height: 90vh;
+  }
+  .hero-section > div {
+    padding: 40px 22px 36px;
+    border-radius: 22px;
+  }
+  .hero-section p {
+    line-height: 1.65;
+    margin-bottom: 30px;
+  }
+  .hero-btn {
+    width: 100%;
+    padding: 14px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-btn,
+  .hero-btn::after {
+    transition: none;
+  }
+}
+
+
+
+/*About us section*/
+
+
+
+
+/* =========================================
+   ABOUT SECTION - Delhi Waqf e-Bidding Portal
+   Matches the hero: same background, frosted card,
+   navy typography and gold accent.
+   ========================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
+
+.about-page {
+  --navy-900: #0a1f44;
+  --navy-500: #1d4f9c;
+  --gold: #c9a227;
+  --gold-light: #f0d77a;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+
+  /* Same background as the hero (change the url if About uses another image) */
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(236, 232, 244, 0.18) 45%,
+      rgba(10, 31, 68, 0.28) 100%
+    ),
+    url("../images/home_page.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Overlay: soft glow behind the content */
+.about-page .overlay {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 24px 90px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0) 65%
+  );
+}
+
+.about-page .page-container {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------- Heading ---------- */
+.about-page h1 {
+  position: relative;
+  margin: 0 0 44px;
+  padding-bottom: 22px;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--navy-900);
+}
+
+/* Gold underline accent */
+.about-page h1::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 80px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+}
+
+/* ---------- Frosted glass card ---------- */
+.about-page .glass-card {
+  position: relative;
+  width: 100%;
+  padding: 52px 56px;
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 28px;
+  box-shadow:
+    0 30px 70px rgba(10, 31, 68, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Navy accent bar on the card's left edge */
+.about-page .glass-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 36px;
+  bottom: 36px;
+  width: 5px;
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(180deg, var(--navy-900), var(--navy-500));
+}
+
+/* ---------- Paragraph ---------- */
+.about-page .glass-card p {
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.12rem);
+  font-weight: 400;
+  line-height: 1.9;
+  color: #1a2a47;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+
+/* Elegant drop-cap on the first letter */
+.about-page .glass-card p::first-letter {
+  float: left;
+  margin: 6px 12px 0 0;
+  font-size: 3.6rem;
+  font-weight: 700;
+  line-height: 0.85;
+  color: var(--navy-900);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .about-page {
+    background-attachment: scroll;
+  }
+  .about-page .overlay {
+    padding: 100px 16px 60px;
+    align-items: flex-start;
+  }
+  .about-page h1 {
+    margin-bottom: 32px;
+  }
+  .about-page .glass-card {
+    padding: 34px 24px;
+    border-radius: 22px;
+  }
+  .about-page .glass-card::before {
+    top: 26px;
+    bottom: 26px;
+  }
+  .about-page .glass-card p {
+    text-align: left;
+    line-height: 1.8;
+  }
+  .about-page .glass-card p::first-letter {
+    font-size: 3rem;
+  }
+}

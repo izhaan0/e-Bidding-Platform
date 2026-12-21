@@ -18,7 +18,7 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
   }
 
   if (requireAdmin && !isAdmin) {
-    return <Navigate to="/user-account" replace />;
+    return <Navigate to="/user" replace />;
   }
 
   return <>{children}</>;
