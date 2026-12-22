@@ -985,7 +985,8 @@ const AdminDashboard = () => {
                       ? `${property.area_sqft.toLocaleString()} sq. ft.`
                       : property.location || 'Area not specified'
                   }
-                  
+                  auctionStartDate={property.auction_start_date}
+                  auctionEndDate={property.auction_end_date}
                   startingBid={property.starting_bid}
                   currentBid={property.current_bid ?? property.starting_bid}
                   bidders={property.bidder_count}

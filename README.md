@@ -31,7 +31,6 @@ e-Bidding Platform/
 │   │   │   ├── PropertyCard.tsx
 │   │   │   ├── ProtectedRoute.tsx
 │   │   │   ├── PublicRoute.tsx
-│   │   │   └── UserPropertyCard.tsx
 │   │   ├── context
 │   │   │   └── AuthContext.tsx
 │   │   ├── images
@@ -48,7 +47,6 @@ e-Bidding Platform/
 │   │   │   ├── NotFound.tsx
 │   │   │   ├── ResetPassword.tsx
 │   │   │   ├── Signup.tsx
-│   │   │   ├── UserAccountDash.tsx
 │   │   │   ├── UserDashboard.tsx
 │   │   │   └── VerifyResetOTP.tsx
 │   │   ├── routes
@@ -58,7 +56,6 @@ e-Bidding Platform/
 │   │   │   ├── global1.css
 │   │   │   ├── global2.css
 │   │   │   ├── notfound.css
-│   │   │   └── try.css
 │   │   ├── utils
 │   │   │   └── apiClient.ts
 │   │   ├── App.tsx

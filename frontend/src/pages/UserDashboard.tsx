@@ -1,4 +1,3 @@
-
 // import { useState, useEffect } from 'react';
 // import PropertyCard from '../components/PropertyCard';
 
@@ -86,34 +85,6 @@
 //     }
 //   };
 
-//   const handleViewBidders = async (id: number) => {
-//     try {
-//       const response = await fetch(`${API_URL}/api/properties/${id}/bidders`);
-
-//       if (!response.ok) {
-//         throw new Error('Failed to fetch bidders');
-//       }
-
-//       const bidders = await response.json();
-
-//       if (bidders.length === 0) {
-//         alert('No bidders yet for this property.');
-//         return;
-//       }
-
-//       const bidderList = bidders
-//         .map(
-//           (b: any, i: number) =>
-//             `${i + 1}. ${b.user_name} - ₹${b.bid_amount.toLocaleString()}`
-//         )
-//         .join('\n');
-
-//       alert(`📋 Bidders for Property:\n\n${bidderList}`);
-//     } catch (error) {
-//       console.error('Error fetching bidders:', error);
-//       alert('Error fetching bidders');
-//     }
-//   };
 
 //   return (
 //     <div className="user-dashboard">
@@ -159,7 +130,7 @@
 //                 currentBid={property.current_bid ?? property.starting_bid}
 //                 bidders={property.bidder_count}
 //                 isAdmin={false}
-//                 onViewBidders={handleViewBidders}
+//                 // onViewBidders={handleViewBidders}
 //                 onPlaceBid={handlePlaceBid}
 //               />
 //             ))}
@@ -188,6 +159,8 @@ type Property = {
   area_sqft: number | null;
   starting_bid: number;
   current_bid: number | null;
+  auction_start_date: string | null;
+  auction_end_date: string | null;
   bidder_count: number;
   is_active: boolean;
 };
@@ -338,8 +311,9 @@ const UserDashboard = () => {
                 startingBid={property.starting_bid}
                 currentBid={property.current_bid ?? property.starting_bid}
                 bidders={property.bidder_count}
+                auctionStartDate={property.auction_start_date}
+                auctionEndDate={property.auction_end_date}
                 isAdmin={false}
-                // onViewBidders={handleViewBidders}
                 onPlaceBid={handlePlaceBid}
               />
             ))}

@@ -33,6 +33,64 @@ various UI elements such as property cards, modals, buttons, and empty states. t
 }
 
 
+
+/* Auction Ending Timer Footer (matches card surface & official portal tone) */
+.property-card-footer-timer {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.property-card-footer-timer .timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.property-card-footer-timer .timer-label {
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+}
+
+.property-card-footer-timer .timer-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #38bdf8;
+}
+
+.property-card-footer-timer.is-scheduled .timer-value {
+  /* color: #fbbf24; */
+  color: #dc3545; /* Keeping it consistent with scheduled auctions */
+}
+
+.property-card-footer-timer.is-urgent .timer-value {
+  color: #f97316;
+}
+
+.property-card-footer-timer.is-ended .timer-value,
+.property-card-footer-timer.is-unscheduled .timer-value {
+  color: #f87171;
+}
+
+.property-card-footer-timer .timer-subtext {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+
+.place-bid-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+
+
 .bidders-badge {
     position: absolute;
     top: 10px;
