@@ -277,7 +277,7 @@ const PropertyCard = ({
 
     if (!isAuthenticated) {
       alert('You first need to be signed in or logged in to place a bid.');
-      navigate('/login');
+      // navigate('/login');
       return;
     }
 
