@@ -249,8 +249,8 @@ const Home = () => {
               <br />
 
               <p>
-                For more information, visit our official website:  
-                <a href="https://waqfboard.delhi.gov.in/" target="_blank" rel="noopener noreferrer">
+                For more information, visit our official website: &nbsp; 
+                <br></br><a href="https://waqfboard.delhi.gov.in/" target="_blank" rel="noopener noreferrer">
                   https://waqfboard.delhi.gov.in/
                 </a>
               </p>
