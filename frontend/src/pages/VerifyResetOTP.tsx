@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-
+import { toast } from 'react-toastify';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001';
 
 const VerifyResetOTP = () => {
@@ -42,15 +42,15 @@ const VerifyResetOTP = () => {
             }
 
 
-            alert('OTP verified successfully! You can now reset your password.');
+            toast.success('OTP verified successfully! You can now reset your password.');
 
-            
             navigate('/reset-password', {
                 state: { resetToken: data.reset_token }
             });
 
         } catch (err: any) {
             setError(err.message || 'Unable to verify OTP.');
+            toast.error(err.message || 'Unable to verify OTP.');
         } finally {
             setLoading(false);
         }

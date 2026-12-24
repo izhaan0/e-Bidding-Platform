@@ -84,10 +84,37 @@ various UI elements such as property cards, modals, buttons, and empty states. t
 }
 
 
+
+/* View Document Button */
+.view-document-btn {
+  width: 100%;
+  margin-top: 0.55rem;
+  margin-bottom: 0.55rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.view-document-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
 .place-bid-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
 
 
 

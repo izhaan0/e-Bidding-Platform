@@ -153,7 +153,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
+import { toast } from 'react-toastify';
 const Signup = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -212,7 +212,7 @@ const Signup = () => {
 
       if (response.ok) {
         setStep(2);
-        alert('OTP sent to your email!');
+        toast.success('OTP sent to your email!');
       } else {
         setError(data.detail || data.message || 'Failed to send OTP');
       }
@@ -243,8 +243,8 @@ const Signup = () => {
 
       if (response.ok) {
         login(email, fullName,  false);
-        alert('Account created successfully!');
-        navigate('/user-account');
+        toast.success('Account created successfully!');
+        navigate('/user');
       } else {
         setError(data.detail || 'Invalid OTP');
       }

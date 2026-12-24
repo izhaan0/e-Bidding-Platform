@@ -1002,7 +1002,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import PropertyCard from '../components/PropertyCard';
-
+import { toast } from 'react-toastify';
 type Property = {
   id: number;
   property_address: string;
@@ -1157,8 +1157,7 @@ const AdminDashboard = () => {
 
     } catch (error) {
       console.error('Error fetching properties:', error);
-      alert('Unable to load properties. Please refresh the page.');
-
+      toast.error('Unable to load properties. Please refresh the page.');
     } finally {
       setPropertiesLoading(false);
     }
@@ -1167,36 +1166,36 @@ const AdminDashboard = () => {
   // Validate the property form before submitting.
   const validatePropertyForm = (form: PropertyForm): boolean => {
     if (!form.property_address.trim()) {
-      alert('Please enter the complete property address.');
+      toast.error('Please enter the complete property address.');
       return false;
     }
 
     if (!form.area_sqft.trim()) {
-      alert('Please enter the property area in square feet.');
+      toast.error('Please enter the property area in square feet.');
       return false;
     }
 
     const area = Number(form.area_sqft);
 
     if (!Number.isFinite(area) || area <= 0) {
-      alert('Please enter a valid property area greater than zero.');
+      toast.error('Please enter a valid property area greater than zero.');
       return false;
     }
 
     if (!form.starting_bid.trim()) {
-      alert('Please enter the starting bid amount.');
+      toast.error('Please enter the starting bid amount.');
       return false;
     }
 
     const startingBid = Number(form.starting_bid);
 
     if (!Number.isFinite(startingBid) || startingBid <= 0) {
-      alert('Please enter a valid starting bid amount.');
+      toast.error('Please enter a valid starting bid amount.');
       return false;
     }
 
     if (!form.auction_start_date || !form.auction_end_date) {
-      alert('Please select both auction starting and ending dates.');
+      toast.error('Please select both auction starting and ending dates.');
       return false;
     }
 
@@ -1207,12 +1206,12 @@ const AdminDashboard = () => {
       Number.isNaN(startDate.getTime()) ||
       Number.isNaN(endDate.getTime())
     ) {
-      alert('Please enter valid auction dates and times.');
+      toast.error('Please enter valid auction dates and times.');
       return false;
     }
 
     if (endDate <= startDate) {
-      alert('Auction ending date and time must be later than the starting date and time.');
+      toast.error('Auction ending date and time must be later than the starting date and time.');
       return false;
     }
 
@@ -1251,7 +1250,7 @@ const AdminDashboard = () => {
           noticeInputRef.current.value = '';
         }
 
-        alert('Property added successfully!');
+        toast.success('Property added successfully!');
 
       } else {
         const error = await response.json();
@@ -1263,13 +1262,12 @@ const AdminDashboard = () => {
             ? error.detail
             : JSON.stringify(error.detail || error, null, 2);
 
-        alert(errorMessage || 'Failed to add property.');
+        toast.error(errorMessage || 'Failed to add property.');
       }
 
     } catch (error) {
       console.error('Error adding property:', error);
-      alert('Network error. Please check your connection and try again.');
-
+      toast.error('Network error. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -1286,15 +1284,15 @@ const AdminDashboard = () => {
 
       if (response.ok) {
         await fetchProperties();
-        alert('Property deleted successfully!');
+        toast.success('Property deleted successfully!');
       } else {
         const error = await response.json();
-        alert(error.detail || 'Failed to delete property.');
+        toast.error(error.detail || 'Failed to delete property.');
       }
 
     } catch (error) {
       console.error('Error deleting property:', error);
-      alert('Network error. Please try again.');
+      toast.error('Network error. Please try again.');
     }
   };
 
@@ -1303,7 +1301,7 @@ const AdminDashboard = () => {
     const prop = properties.find(p => p.id === id);
 
     if (!prop) {
-      alert('Property details could not be found.');
+      toast.error('Property details could not be found.');
       return;
     }
 
@@ -1329,7 +1327,7 @@ const AdminDashboard = () => {
     if (!editingProperty) return;
 
     if (!editingProperty.property_address.trim()) {
-      alert('Please enter the complete property address.');
+      toast.error('Please enter the complete property address.');
       return;
     }
 
@@ -1338,7 +1336,7 @@ const AdminDashboard = () => {
       !Number.isFinite(Number(editingProperty.area_sqft)) ||
       Number(editingProperty.area_sqft) <= 0
     ) {
-      alert('Please enter a valid property area greater than zero.');
+      toast.error('Please enter a valid property area greater than zero.');
       return;
     }
 
@@ -1346,7 +1344,7 @@ const AdminDashboard = () => {
       !Number.isFinite(editingProperty.starting_bid) ||
       editingProperty.starting_bid <= 0
     ) {
-      alert('Please enter a valid starting bid amount.');
+      toast.error('Please enter a valid starting bid amount.');
       return;
     }
 
@@ -1354,7 +1352,7 @@ const AdminDashboard = () => {
       !editingProperty.auction_start_date ||
       !editingProperty.auction_end_date
     ) {
-      alert('Please configure both auction starting and ending dates.');
+      toast.error('Please configure both auction starting and ending dates.');
       return;
     }
 
@@ -1366,7 +1364,7 @@ const AdminDashboard = () => {
       Number.isNaN(endDate.getTime()) ||
       endDate <= startDate
     ) {
-      alert('Auction ending date and time must be later than the starting date and time.');
+      toast.error('Auction ending date and time must be later than the starting date and time.');
       return;
     }
 
@@ -1397,7 +1395,7 @@ const AdminDashboard = () => {
         setEditingProperty(null);
         setEditSelectedNotice(null);
 
-        alert('Property details updated successfully!');
+        toast.success('Property details updated successfully!');
 
       } else {
         const error = await response.json();
@@ -1407,13 +1405,12 @@ const AdminDashboard = () => {
             ? error.detail
             : JSON.stringify(error.detail || error, null, 2);
 
-        alert(errorMessage || 'Failed to update property.');
+        toast.error(errorMessage || 'Failed to update property.');
       }
 
     } catch (error) {
       console.error('Error updating property:', error);
-      alert('Network error. Please try again.');
-
+      toast.error('Network error. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -1433,7 +1430,7 @@ const AdminDashboard = () => {
       const bidders = await response.json();
 
       if (bidders.length === 0) {
-        alert('No bidders yet for this property.');
+        toast.error('No bidders yet for this property.');
         return;
       }
 
@@ -1442,11 +1439,11 @@ const AdminDashboard = () => {
           `${i + 1}. ${b.user_name} - ₹${b.bid_amount.toLocaleString()}`
       ).join('\n');
 
-      alert(`📋 Bidders for Property #${id}:\n\n${bidderList}`);
+      toast.info(`📋 Bidders for Property #${id}:\n\n${bidderList}`);
 
     } catch (error) {
       console.error('Error fetching bidders:', error);
-      alert('Error fetching bidders. Please try again.');
+      toast.error('Error fetching bidders. Please try again.');
     }
   };
 
@@ -1463,13 +1460,13 @@ const AdminDashboard = () => {
     const allowedExtensions = /\.(pdf|doc|docx)$/i;
 
     if (!allowedExtensions.test(file.name)) {
-      alert('Please select a PDF, DOC, or DOCX document.');
+      toast.error('Please select a PDF, DOC, or DOCX document.');
       event.target.value = '';
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      alert('The selected document must be 10 MB or smaller.');
+      toast.error('The selected document must be 10 MB or smaller.');
       event.target.value = '';
       return;
     }

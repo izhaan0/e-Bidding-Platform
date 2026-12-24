@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001';
 
@@ -50,7 +51,7 @@ const ResetPassword = () => {
                 throw new Error(data.detail || 'Password reset failed.');
             }
 
-            alert('Your password has been reset successfully. Please login.');
+            toast.success('Your password has been reset successfully. Please login.'); 
 
             navigate('/login', { replace: true });
 

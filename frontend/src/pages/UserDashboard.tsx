@@ -183,7 +183,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import PropertyCard from '../components/PropertyCard';
-
+import { toast } from 'react-toastify';
 type Property = {
   id: number;
   property_address: string;
@@ -293,12 +293,12 @@ const UserDashboard = () => {
       `Current bid: ₹${currentBid.toLocaleString()}\nEnter your bid amount:`
     );
 
-    if (!bidAmount) return;
+    if (!bidAmount) return; 
 
-    const bid = parseFloat(bidAmount);
+    const bid = parseFloat(bidAmount); 
 
     if (!Number.isFinite(bid) || bid <= currentBid) {
-      alert(`Bid must be higher than current bid: ₹${currentBid.toLocaleString()}`);
+      toast.error(`Bid must be higher than current bid: ₹${currentBid.toLocaleString()}`);
       return;
     }
 
@@ -319,14 +319,14 @@ const UserDashboard = () => {
 
       if (response.ok) {
         await fetchProperties();
-        alert(`✅ Bid placed successfully! New bid: ₹${bid.toLocaleString()}`);
+        toast.success(`✅ Bid placed successfully! New bid: ₹${bid.toLocaleString()}`);
       } else {
         const error = await response.json();
-        alert(error.detail || 'Failed to place bid');
+        toast.error(error.detail || 'Failed to place bid');
       }
     } catch (error) {
       console.error('Error placing bid:', error);
-      alert('Network error. Please try again.');
+      toast.error('Network error. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -360,6 +360,7 @@ const UserDashboard = () => {
   //     alert('Error fetching bidders');
   //   }
   // };
+  
   const sortedProperties = useMemo(
     () => sortPropertiesByAuctionPriority(properties),
     [properties]

@@ -133,7 +133,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
+import { toast } from 'react-toastify';
 type PropertyCardProps = {
   id: number;
   propertyName: string;
@@ -276,7 +276,7 @@ const PropertyCard = ({
     }
 
     if (!isAuthenticated) {
-      alert('You first need to be signed in or logged in to place a bid.');
+      toast.error('You first need to be signed in or logged in to place a bid.');
       // navigate('/login');
       return;
     }
@@ -365,6 +365,17 @@ const PropertyCard = ({
           {countdown.subtext && (
             <div className="timer-subtext">{countdown.subtext}</div>
           )}
+          {(isAuthenticated || isAdmin) && (
+          <button
+            type="button"
+            className="view-document-btn"
+            disabled
+            aria-disabled="true"
+            title="Document preview will be available soon"
+          >
+            📄 View Document
+          </button>
+        )}
         </div>
       </div>
     </div>
