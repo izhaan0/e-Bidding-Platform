@@ -1000,6 +1000,16 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 import { useState, useEffect, useRef, useMemo } from 'react';
 import PropertyCard from '../components/PropertyCard';
 import { toast } from 'react-toastify';
@@ -1059,6 +1069,7 @@ const toLocalDateTime = (value: string | null | undefined): string => {
     .toISOString()
     .slice(0, 16);
 };
+
 type AuctionSortBucket = 0 | 1 | 2 | 3; // 0: live, 1: scheduled, 2: ended, 3: unscheduled
 
 const parseTimestamp = (value: string | null | undefined): number | null => {
@@ -1661,7 +1672,6 @@ const AdminDashboard = () => {
             </div>
 
           ) : (
-
             <div className="property-grid">
               {sortedProperties.map((property) => (
                 <PropertyCard
@@ -1740,7 +1750,6 @@ const AdminDashboard = () => {
                 <label htmlFor="property-address">
                   Property Address <span className="required-mark">*</span>
                 </label>
-
                 <input
                   id="property-address"
                   type="text"
@@ -2191,10 +2200,3 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
-
-
-
-
-
-
-
