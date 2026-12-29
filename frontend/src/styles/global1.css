@@ -102,10 +102,15 @@ various UI elements such as property cards, modals, buttons, and empty states. t
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  cursor: not-allowed;
+  cursor: pointer;
+  
   opacity: 0.72;
 }
-
+.view-document-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  transform: translateY(-2px);
+  opacity: 1;
+}
 .view-document-btn:disabled {
   cursor: not-allowed;
   opacity: 0.72;
@@ -542,62 +547,90 @@ various UI elements such as property cards, modals, buttons, and empty states. t
   cursor: not-allowed;
 }
 
+
+
 /* Logout Overlay */
+/* Logout Confirmation Overlay */
+/* Logout Overlay — full viewport, no margin hack */
+/* Logout Overlay — force full viewport, beat any parent constraints */
 .logout-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  margin-top: 350px;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(5px);
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh; /* mobile-safe */
+  margin: 0 !important;
+  padding: 1rem;
+  box-sizing: border-box;
+
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9999;
-  animation: fadeIn 0.3s ease;
+
+  z-index: 2147483647; /* max int, prevents any stacking-context clipping */
+  animation: fadeIn 0.2s ease-out;
 }
 
+/* Dialog Card */
 .logout-spinner {
+  width: 100%;
+  max-width: 380px;
+  margin: 0;
+  padding: 1.75rem 2rem;
   text-align: center;
-  background: rgba(15, 23, 42, 0.95);
-  padding: 2rem 3rem;
-  border-radius: 20px;
-  border: 1px solid rgba(0, 191, 255, 0.3);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  background: rgba(15, 23, 42, 0.97);
+  border-radius: 14px;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  animation: slideUp 0.2s ease-out;
 }
 
 .logout-spinner p {
-  color: white;
-  margin-top: 1rem;
-  font-size: 1rem;
-  color: #00bfff;
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  letter-spacing: 0.01em;
 }
 
-/* Spinner Animation */
+/* Spinner */
 .spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid rgba(0, 191, 255, 0.2);
-  border-top: 4px solid #00bfff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+  width: 40px;
+  height: 40px;
   margin: 0 auto;
+  border: 3px solid rgba(96, 165, 250, 0.18);
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  to { transform: rotate(360deg); }
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logout-overlay,
+  .logout-spinner,
+  .spinner { animation: none; }
 }
 
 

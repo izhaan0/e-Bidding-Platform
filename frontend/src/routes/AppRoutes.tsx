@@ -175,7 +175,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
-      {/* Catch-all 404 route for any unknown URL (including /user-account) */}
+      {/* Catch-all 404 route for any unknown URL*/}
       <Route path="*" element={<NotFound />} />
 
     </Routes>

@@ -17,23 +17,34 @@
 #     # Relationship with properties
 #     properties = relationship("Property", back_populates="admin")
 
+
 # class Property(Base):
 #     __tablename__ = "properties"
-    
+
 #     id = Column(Integer, primary_key=True, index=True)
-#     property_name = Column(String, nullable=False)
-#     location = Column(String, nullable=False)
-#     images = Column(JSON, nullable=False, default=list, server_default=text("'[]'::json"))
+
+#     # New property information
+#     property_address = Column(String, nullable=False)
+#     area_sqft = Column(Float, nullable=True)
+
 #     starting_bid = Column(Float, nullable=False)
 #     current_bid = Column(Float, nullable=True)
+
+#     # Auction schedule
+#     auction_start_date = Column(DateTime(timezone=True), nullable=True)
+#     auction_end_date = Column(DateTime(timezone=True), nullable=True)
+
 #     is_active = Column(Boolean, default=True)
+
 #     created_by = Column(Integer, ForeignKey("users.id"))
+
 #     created_at = Column(DateTime(timezone=True), server_default=func.now())
 #     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    
-#     # Relationship with admin
+
+#     # Relationships
 #     admin = relationship("User", back_populates="properties")
 #     bidders = relationship("Bidder", back_populates="property")
+
 
 # class Bidder(Base):
 #     __tablename__ = "bidders"
@@ -108,17 +119,6 @@ class Property(Base):
     property_address = Column(String, nullable=False)
     area_sqft = Column(Float, nullable=True)
 
-    # Old fields retained temporarily for compatibility
-    # property_name = Column(String, nullable=True)
-    # location = Column(String, nullable=True)
-
-    # images = Column(
-    #     JSON,
-    #     nullable=False,
-    #     default=list,
-    #     server_default=text("'[]'::json")
-    # )
-
     starting_bid = Column(Float, nullable=False)
     current_bid = Column(Float, nullable=True)
 
@@ -136,6 +136,35 @@ class Property(Base):
     # Relationships
     admin = relationship("User", back_populates="properties")
     bidders = relationship("Bidder", back_populates="property")
+    documents = relationship(
+        "PropertyDocument",
+        back_populates="property",
+        cascade="all, delete-orphan",
+    )
+
+
+class PropertyDocument(Base):
+    __tablename__ = "property_documents"
+
+    id = Column(Integer, primary_key=True, index=True)
+    property_id = Column(
+        Integer,
+        ForeignKey("properties.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    storage_key = Column(String, unique=True, nullable=False, index=True)
+    file_name = Column(String, nullable=False)
+    content_type = Column(String, nullable=False, default="application/pdf", server_default="application/pdf")
+    file_size_bytes = Column(Integer, nullable=True)
+    file_hash = Column(String(64), nullable=False)
+    access_level = Column(String, nullable=False, default="authenticated", server_default="authenticated")
+    uploaded_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    property = relationship("Property", back_populates="documents")
+    uploader = relationship("User")
 
 
 class Bidder(Base):

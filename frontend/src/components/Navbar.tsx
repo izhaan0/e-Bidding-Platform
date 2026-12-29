@@ -1,7 +1,7 @@
 // import { useState } from 'react';
 // import { Link, useNavigate, useLocation } from 'react-router-dom';
 // import { useAuth } from '../context/AuthContext';
-
+// import indianFlag from "../images/indian_flag1.png";
 // const Navbar = () => {
 //   const navigate = useNavigate();
 //   const location = useLocation();
@@ -47,7 +47,7 @@
 
 //   const getDashboardLink = () => {
 //     if (isAdmin) return '/admin';
-//     return '/user-account';
+//     return '/user';
 //   };
 
 //   const getDashboardName = () => {
@@ -60,7 +60,7 @@
 //       <div className="logo">
 //         Delhi Waqf Property e-Bidding Portal
 //         <img
-//           src="https://emojigraph.org/media/facebook/flag-india_1f1ee-1f1f3.png"
+//           src={indianFlag}
 //           className="logo-img"
 //           alt="India Flag"
 //         />
@@ -126,6 +126,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { createPortal } from 'react-dom';
+
 import indianFlag from "../images/indian_flag1.png";
 const Navbar = () => {
   const navigate = useNavigate();
@@ -181,64 +183,52 @@ const Navbar = () => {
   };
 
   return (
+  <>
     <nav className="navbar">
       <div className="logo">
         Delhi Waqf Property e-Bidding Portal
-        <img
-          src={indianFlag}
-          className="logo-img"
-          alt="India Flag"
-        />
+        <img src={indianFlag} className="logo-img" alt="India Flag" />
       </div>
 
       <div className="nav-links">
-        <button className="nav-btn" onClick={() => handleScroll('home')}>
-          Home
-        </button>
-        <button className="nav-btn" onClick={() => handleScroll('about')}>
-          About Us
-        </button>
-        <button className="nav-btn" onClick={() => handleScroll('contact')}>
-          Contact Us
-        </button>
+        <button className="nav-btn" onClick={() => handleScroll('home')}>Home</button>
+        <button className="nav-btn" onClick={() => handleScroll('about')}>About Us</button>
+        <button className="nav-btn" onClick={() => handleScroll('contact')}>Contact Us</button>
 
-        
+        {isAuthenticated ? (
           <>
-            {isAuthenticated ? (
-              <>
-                <Link to={getDashboardLink()} className="nav-btn user-name-btn">
-                  👤 {user?.fullName?.split(' ')[0] || 'User'} 
-                </Link>
-                <button 
-                  onClick={handleLogout} 
-                  className="logout-btn"
-                  disabled={isLoggingOut}
-                >
-                  {/* {isLoggingOut ? 'Logging out...' : 'Logout'} */}
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="nav-btn">Login</Link>
-                <Link to="/signup" className="signup-btn">Sign Up</Link>
-                {/* <Link to="/forgot-password" className="forgot-password-btn">Forgot Password?</Link> */}
-              </>
-            )}
+            <Link to={getDashboardLink()} className="nav-btn user-name-btn">
+              👤 {user?.fullName?.split(' ')[0] || 'User'}
+            </Link>
+            <button
+              onClick={handleLogout}
+              className="logout-btn"
+              disabled={isLoggingOut}
+            >
+              Logout
+            </button>
           </>
-        
+        ) : (
+          <>
+            <Link to="/login" className="nav-btn">Login</Link>
+            <Link to="/signup" className="nav-btn signup-btn">Sign Up</Link>
+          </>
+        )}
       </div>
+    </nav>
 
-      {/* Loading overlay while logging out */}
-      {isLoggingOut && (
-        <div className="logout-overlay">
+    {/* Portal renders into document.body — escapes navbar stacking context */}
+    {isLoggingOut &&
+      createPortal(
+        <div className="logout-overlay" role="dialog" aria-modal="true" aria-label="Logging out">
           <div className="logout-spinner">
             <div className="spinner"></div>
             <p>Logging out...</p>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </nav>
+  </>
   );
 };
 

@@ -161,7 +161,7 @@ const ForgotPassword = () => {
                 throw new Error(data.detail || 'Unable to process your request.');
             }
 
-            alert('OTP has been successfully sent to your registered email address!');
+            toast.success('OTP has been successfully sent to your registered email address!');
 
             navigate('/verify-reset-otp', {
                 state: { email: email.trim() }

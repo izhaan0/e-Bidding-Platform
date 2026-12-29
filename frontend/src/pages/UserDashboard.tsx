@@ -1,6 +1,6 @@
-// import { useState, useEffect } from 'react';
+// import { useState, useEffect, useMemo } from 'react';
 // import PropertyCard from '../components/PropertyCard';
-
+// import { toast } from 'react-toastify';
 // type Property = {
 //   id: number;
 //   property_address: string;
@@ -12,7 +12,69 @@
 //   bidder_count: number;
 //   is_active: boolean;
 // };
+// type AuctionSortBucket = 0 | 1 | 2 | 3; // 0: live, 1: scheduled, 2: ended, 3: unscheduled
 
+// const parseTimestamp = (value: string | null | undefined): number | null => {
+//   if (!value) return null;
+//   const parsed = Date.parse(value);
+//   return Number.isFinite(parsed) ? parsed : null;
+// };
+
+// const getAuctionSortBucket = (
+//   startMs: number | null,
+//   endMs: number | null,
+//   nowMs: number
+// ): AuctionSortBucket => {
+//   if (endMs === null) return 3;
+//   if (startMs !== null && nowMs < startMs) return 1;
+//   if (nowMs >= endMs) return 2;
+//   return 0;
+// };
+
+// const sortPropertiesByAuctionPriority = <
+//   T extends {
+//     id: number;
+//     auction_start_date?: string | null;
+//     auction_end_date?: string | null;
+//   }
+// >(
+//   items: T[]
+// ): T[] => {
+//   const nowMs = Date.now();
+
+//   return [...items].sort((a, b) => {
+//     const startA = parseTimestamp(a.auction_start_date);
+//     const endA = parseTimestamp(a.auction_end_date);
+//     const startB = parseTimestamp(b.auction_start_date);
+//     const endB = parseTimestamp(b.auction_end_date);
+
+//     const bucketA = getAuctionSortBucket(startA, endA, nowMs);
+//     const bucketB = getAuctionSortBucket(startB, endB, nowMs);
+
+//     if (bucketA !== bucketB) return bucketA - bucketB;
+
+//     // Live: least time left to end first
+//     if (bucketA === 0) {
+//       if (endA! !== endB!) return endA! - endB!;
+//       return (startA ?? 0) - (startB ?? 0) || a.id - b.id;
+//     }
+
+//     // Scheduled: soonest to start first
+//     if (bucketA === 1) {
+//       if (startA! !== startB!) return startA! - startB!;
+//       if (endA! !== endB!) return endA! - endB!;
+//       return a.id - b.id;
+//     }
+
+//     // Ended: most recently ended first (or swap to endA! - endB! for chronological)
+//     if (bucketA === 2) {
+//       if (endA! !== endB!) return endB! - endA!;
+//       return a.id - b.id;
+//     }
+
+//     return a.id - b.id;
+//   });
+// };
 // const UserDashboard = () => {
 //   const [properties, setProperties] = useState<Property[]>([]);
 //   const [propertiesLoading, setPropertiesLoading] = useState(true);
@@ -48,12 +110,12 @@
 //       `Current bid: ₹${currentBid.toLocaleString()}\nEnter your bid amount:`
 //     );
 
-//     if (!bidAmount) return;
+//     if (!bidAmount) return; 
 
-//     const bid = parseFloat(bidAmount);
+//     const bid = parseFloat(bidAmount); 
 
 //     if (!Number.isFinite(bid) || bid <= currentBid) {
-//       alert(`Bid must be higher than current bid: ₹${currentBid.toLocaleString()}`);
+//       toast.error(`Bid must be higher than current bid: ₹${currentBid.toLocaleString()}`);
 //       return;
 //     }
 
@@ -74,48 +136,23 @@
 
 //       if (response.ok) {
 //         await fetchProperties();
-//         alert(`✅ Bid placed successfully! New bid: ₹${bid.toLocaleString()}`);
+//         toast.success(`✅ Bid placed successfully! New bid: ₹${bid.toLocaleString()}`);
 //       } else {
 //         const error = await response.json();
-//         alert(error.detail || 'Failed to place bid');
+//         toast.error(error.detail || 'Failed to place bid');
 //       }
 //     } catch (error) {
 //       console.error('Error placing bid:', error);
-//       alert('Network error. Please try again.');
+//       toast.error('Network error. Please try again.');
 //     } finally {
 //       setLoading(false);
 //     }
 //   };
-
-//   // const handleViewBidders = async (id: number) => {
-//   //   try {
-//   //     const response = await fetch(`${API_URL}/api/properties/${id}/bidders`);
-
-//   //     if (!response.ok) {
-//   //       throw new Error('Failed to fetch bidders');
-//   //     }
-
-//   //     const bidders = await response.json();
-
-//   //     if (bidders.length === 0) {
-//   //       alert('No bidders yet for this property.');
-//   //       return;
-//   //     }
-
-//   //     const bidderList = bidders
-//   //       .map(
-//   //         (b: any, i: number) =>
-//   //           `${i + 1}. ${b.user_name} - ₹${b.bid_amount.toLocaleString()}`
-//   //       )
-//   //       .join('\n');
-
-//   //     alert(`📋 Bidders for Property:\n\n${bidderList}`);
-//   //   } catch (error) {
-//   //     console.error('Error fetching bidders:', error);
-//   //     alert('Error fetching bidders');
-//   //   }
-//   // };
-
+  
+//   const sortedProperties = useMemo(
+//     () => sortPropertiesByAuctionPriority(properties),
+//     [properties]
+//   );
 //   return (
 //     <div className="user-dashboard">
 //       <div className="user-dashboard-container">
@@ -146,7 +183,7 @@
 //           </div>
 //         ) : (
 //           <div className="property-grid">
-//             {properties.map((property) => (
+//             {sortedProperties.map((property) => (
 //               <PropertyCard
 //                 key={property.id}
 //                 id={property.id}
@@ -181,9 +218,12 @@
 
 
 
+
 import { useState, useEffect, useMemo } from 'react';
 import PropertyCard from '../components/PropertyCard';
+import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-toastify';
+
 type Property = {
   id: number;
   property_address: string;
@@ -193,8 +233,10 @@ type Property = {
   auction_start_date: string | null;
   auction_end_date: string | null;
   bidder_count: number;
+  has_document?: boolean;
   is_active: boolean;
 };
+
 type AuctionSortBucket = 0 | 1 | 2 | 3; // 0: live, 1: scheduled, 2: ended, 3: unscheduled
 
 const parseTimestamp = (value: string | null | undefined): number | null => {
@@ -258,12 +300,14 @@ const sortPropertiesByAuctionPriority = <
     return a.id - b.id;
   });
 };
+
 const UserDashboard = () => {
+  const { user, isAuthenticated } = useAuth();
   const [properties, setProperties] = useState<Property[]>([]);
   const [propertiesLoading, setPropertiesLoading] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  const API_URL = 'http://localhost:8001';
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001';
 
   useEffect(() => {
     fetchProperties();
@@ -293,9 +337,9 @@ const UserDashboard = () => {
       `Current bid: ₹${currentBid.toLocaleString()}\nEnter your bid amount:`
     );
 
-    if (!bidAmount) return; 
+    if (!bidAmount) return;
 
-    const bid = parseFloat(bidAmount); 
+    const bid = parseFloat(bidAmount);
 
     if (!Number.isFinite(bid) || bid <= currentBid) {
       toast.error(`Bid must be higher than current bid: ₹${currentBid.toLocaleString()}`);
@@ -305,11 +349,16 @@ const UserDashboard = () => {
     setLoading(true);
 
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (user?.email) {
+        headers['X-User-Email'] = user.email;
+      }
+
       const response = await fetch(
         `${API_URL}/api/properties/${propertyId}/place-bid`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             property_id: propertyId,
             bid_amount: bid,
@@ -332,43 +381,46 @@ const UserDashboard = () => {
     }
   };
 
-  // const handleViewBidders = async (id: number) => {
-  //   try {
-  //     const response = await fetch(`${API_URL}/api/properties/${id}/bidders`);
+  const handleViewDocument = async (propertyId: number) => {
+    if (!isAuthenticated || !user?.email) {
+      toast.error('Please sign in to view property documents.');
+      return;
+    }
 
-  //     if (!response.ok) {
-  //       throw new Error('Failed to fetch bidders');
-  //     }
+    try {
+      const response = await fetch(
+        `${API_URL}/api/properties/${propertyId}/document/view-url`,
+        {
+          headers: {
+            'X-User-Email': user.email,
+          },
+        }
+      );
 
-  //     const bidders = await response.json();
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        toast.error(error.detail || 'Unable to open document.');
+        return;
+      }
 
-  //     if (bidders.length === 0) {
-  //       alert('No bidders yet for this property.');
-  //       return;
-  //     }
+      const data: { download_url: string; file_name: string; expires_in_seconds: number } =
+        await response.json();
 
-  //     const bidderList = bidders
-  //       .map(
-  //         (b: any, i: number) =>
-  //           `${i + 1}. ${b.user_name} - ₹${b.bid_amount.toLocaleString()}`
-  //       )
-  //       .join('\n');
+      window.open(data.download_url, '_blank', 'noopener,noreferrer');
+    } catch (error) {
+      console.error('Error fetching document URL:', error);
+      toast.error('Network error while opening document.');
+    }
+  };
 
-  //     alert(`📋 Bidders for Property:\n\n${bidderList}`);
-  //   } catch (error) {
-  //     console.error('Error fetching bidders:', error);
-  //     alert('Error fetching bidders');
-  //   }
-  // };
-  
   const sortedProperties = useMemo(
     () => sortPropertiesByAuctionPriority(properties),
     [properties]
   );
+
   return (
     <div className="user-dashboard">
       <div className="user-dashboard-container">
-
         <div className="user-dashboard-header">
           <h1>User Dashboard</h1>
         </div>
@@ -411,12 +463,13 @@ const UserDashboard = () => {
                 auctionStartDate={property.auction_start_date}
                 auctionEndDate={property.auction_end_date}
                 isAdmin={false}
+                hasDocument={Boolean(property.has_document)}
                 onPlaceBid={handlePlaceBid}
+                onViewDocument={handleViewDocument}
               />
             ))}
           </div>
         )}
-
       </div>
     </div>
   );

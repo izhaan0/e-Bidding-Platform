@@ -75,6 +75,8 @@
 // };
 
 
+// this file helps to manage the authentication state of the user. it provides a context that can be used throughout the application to access the user's authentication status, role, 
+// and other relevant information. it also provides functions to log in and log out the user, as well as to persist the user's authentication state across page reloads using local storage.
 
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';

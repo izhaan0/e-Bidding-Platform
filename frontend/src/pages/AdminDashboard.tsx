@@ -1003,6 +1003,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import PropertyCard from '../components/PropertyCard';
 import { toast } from 'react-toastify';
+import { useAuth } from '../context/AuthContext';
 type Property = {
   id: number;
   property_address: string;
@@ -1014,10 +1015,12 @@ type Property = {
   auction_start_date: string | null;
   auction_end_date: string | null;
   bidder_count: number;
+  has_document?: boolean;
   is_active: boolean;
   created_by?: number;
   created_at?: string;
   updated_at?: string | null;
+  
 };
 
 type PropertyForm = {
@@ -1137,7 +1140,8 @@ const AdminDashboard = () => {
   const noticeInputRef = useRef<HTMLInputElement>(null);
   const editNoticeInputRef = useRef<HTMLInputElement>(null);
 
-  const API_URL = 'http://localhost:8001';
+  const { user } = useAuth();
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001';
 
   // Fetch properties on load
   useEffect(() => {
@@ -1217,6 +1221,78 @@ const AdminDashboard = () => {
 
     return true;
   };
+  const computeFileSha256 = async (file: File): Promise<string> => {
+    const buffer = await file.arrayBuffer();
+    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  };
+
+  const uploadPropertyDocument = async (propertyId: number, file: File) => {
+    if (!user?.email) {
+      throw new Error('Admin email missing. Please log in again.');
+    }
+
+    const fileHash = await computeFileSha256(file);
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-User-Email': user.email,
+    };
+
+    // 1. Request presigned PUT URL
+    const urlRes = await fetch(
+      `${API_URL}/api/properties/${propertyId}/document/upload-url`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          file_name: file.name,
+          content_type: 'application/pdf',
+          file_size_bytes: file.size,
+          access_level: 'authenticated',
+        }),
+      }
+    );
+    if (!urlRes.ok) {
+      const err = await urlRes.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to generate upload URL.');
+    }
+    const { upload_url, storage_key } = await urlRes.json();
+
+    // 2. Direct PUT to Neon Object Storage
+    const putRes = await fetch(upload_url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/pdf' },
+      body: file,
+    });
+    if (!putRes.ok) {
+      throw new Error('Direct upload to Neon Object Storage failed.');
+    }
+
+    // 3. Confirm metadata in Postgres
+    const confirmRes = await fetch(
+      `${API_URL}/api/properties/${propertyId}/document/confirm`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          storage_key,
+          file_name: file.name,
+          content_type: 'application/pdf',
+          file_size_bytes: file.size,
+          file_hash: fileHash,
+          access_level: 'authenticated',
+        }),
+      }
+    );
+    if (!confirmRes.ok) {
+      const err = await confirmRes.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to save document metadata.');
+    }
+  };
+
+
 
   // ADD PROPERTY
   const handleAddProperty = async () => {
@@ -1240,6 +1316,22 @@ const AdminDashboard = () => {
       });
 
       if (response.ok) {
+        const createdProperty = await response.json();
+
+        if (selectedNotice) {
+          try {
+            await uploadPropertyDocument(createdProperty.id, selectedNotice);
+            toast.success('Property and PDF document uploaded successfully!');
+          } catch (docErr: any) {
+            console.error('Document upload error:', docErr);
+            toast.warning(
+              `Property added, but document upload failed: ${docErr.message}`
+            );
+          }
+        } else {
+          toast.success('Property added successfully!');
+        }
+
         await fetchProperties();
 
         setShowAddModal(false);
@@ -1249,9 +1341,6 @@ const AdminDashboard = () => {
         if (noticeInputRef.current) {
           noticeInputRef.current.value = '';
         }
-
-        toast.success('Property added successfully!');
-
       } else {
         const error = await response.json();
 
@@ -1389,14 +1478,29 @@ const AdminDashboard = () => {
       );
 
       if (response.ok) {
+        if (editSelectedNotice) {
+          try {
+            await uploadPropertyDocument(editingProperty.id, editSelectedNotice);
+            toast.success('Property and PDF document updated successfully!');
+          } catch (docErr: any) {
+            console.error('Document upload error:', docErr);
+            toast.warning(
+              `Property updated, but document upload failed: ${docErr.message}`
+            );
+          }
+        } else {
+          toast.success('Property details updated successfully!');
+        }
+
         await fetchProperties();
 
         setShowEditModal(false);
         setEditingProperty(null);
         setEditSelectedNotice(null);
 
-        toast.success('Property details updated successfully!');
-
+        if (editNoticeInputRef.current) {
+          editNoticeInputRef.current.value = '';
+        }
       } else {
         const error = await response.json();
 
@@ -1447,6 +1551,38 @@ const AdminDashboard = () => {
     }
   };
 
+
+  // VIEW DOCUMENT
+  const handleViewDocument = async (propertyId: number) => {
+    if (!user?.email) {
+      toast.error('Please sign in to view property documents.');
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/properties/${propertyId}/document/view-url`,
+        {
+          headers: {
+            'X-User-Email': user.email,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        toast.error(error.detail || 'Unable to open document.');
+        return;
+      }
+
+      const data: { download_url: string } = await response.json();
+      window.open(data.download_url, '_blank', 'noopener,noreferrer');
+    } catch (error) {
+      console.error('Error fetching document URL:', error);
+      toast.error('Network error while opening document.');
+    }
+  };
+
   // Handle notice file selection.
   // This only selects the file locally; it does not upload it.
   const handleNoticeSelection = (
@@ -1457,10 +1593,10 @@ const AdminDashboard = () => {
 
     if (!file) return;
 
-    const allowedExtensions = /\.(pdf|doc|docx)$/i;
+    const allowedExtensions = /\.pdf$/i;
 
     if (!allowedExtensions.test(file.name)) {
-      toast.error('Please select a PDF, DOC, or DOCX document.');
+      toast.error('Please select a PDF document (.pdf).');
       event.target.value = '';
       return;
     }
@@ -1545,9 +1681,11 @@ const AdminDashboard = () => {
                   currentBid={property.current_bid ?? property.starting_bid}
                   bidders={property.bidder_count}
                   isAdmin={true}
+                  hasDocument={Boolean(property.has_document)}
                   onDelete={handleDeleteProperty}
                   onEdit={openEditModal}
                   onViewBidders={handleViewBidders}
+                  onViewDocument={handleViewDocument}
                 />
               ))}
             </div>
