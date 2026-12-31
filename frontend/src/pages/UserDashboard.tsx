@@ -422,7 +422,7 @@ const UserDashboard = () => {
     <div className="user-dashboard">
       <div className="user-dashboard-container">
         <div className="user-dashboard-header">
-          <h1>User Dashboard</h1>
+          <h1>User Dashboard - Bid on Registered Waqf Properties</h1>
         </div>
 
         {propertiesLoading ? (

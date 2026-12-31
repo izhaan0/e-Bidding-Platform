@@ -178,6 +178,7 @@ a {
 
 /* Hero Heading */
 .hero-section h1 {
+  font-family: 'Merriweather', 'Georgia', serif;
   font-size: clamp(2.2rem, 5vw, 5rem);
 
   padding-bottom: 40px;
@@ -269,6 +270,7 @@ a {
 }
 
 .page-container h1 {
+  font-family: 'Merriweather', 'Georgia', serif;
   text-align: center;
 
   font-size: clamp(2rem, 4vw, 3.5rem);
@@ -394,6 +396,7 @@ a {
   }
 
   .page-container h1 {
+    
     margin-bottom: 35px;
   }
 
@@ -813,10 +816,9 @@ a {
 }
 
 .user-dashboard-header h1 {
+  font-family: 'Merriweather', 'Georgia', serif;
   font-size: 3rem;
-  /* background: linear-gradient(135deg, #fff 0%, #94a3b8 100%); */
   background: rgb(2, 38, 80);
-  
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -917,6 +919,7 @@ a {
 
 /* Header Styles */
 .admin-dashboard-header {
+  font-family: 'Merriweather', 'Georgia', serif;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -969,7 +972,145 @@ a {
   gap: 1.5rem;
 }
 
+/* ==========================================================================
+   BIDDERS GLASS MODAL
+   ========================================================================== */
 
+.bidders-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 20, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1.25rem;
+  animation: biddersFadeIn 0.18s ease;
+}
+
+.bidders-modal {
+  width: 100%;
+  max-width: 680px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    160deg,
+    rgba(20, 30, 48, 0.96) 0%,
+    rgba(11, 18, 30, 0.98) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 3px solid #c8922a;
+  border-radius: 14px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  overflow: hidden;
+  animation: biddersModalPop 0.22s ease;
+}
+
+.bidders-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.25rem 1.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bidders-modal-header h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.2rem 0;
+}
+
+.bidders-modal-header p {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.bidders-modal-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bidders-modal-close:hover {
+  background: rgba(248, 113, 113, 0.2);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.bidders-modal-body {
+  padding: 1rem 1.4rem 1.4rem;
+  overflow-y: auto;
+}
+
+.bidders-loading,
+.bidders-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+}
+
+.bidders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.bidders-table thead th {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bidders-table tbody td {
+  padding: 0.7rem 0.75rem;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bidders-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bidders-table tbody tr:hover {
+  background: rgba(96, 165, 250, 0.08);
+}
+
+.bidders-table tbody td:nth-child(3) {
+  color: #34d399;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes biddersFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes biddersModalPop {
+  from { transform: scale(0.96) translateY(8px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
 
 
 
@@ -1032,6 +1173,7 @@ a {
   }
 
   .user-dashboard-header h1 {
+    
     font-size: 2rem;
 
     width: 100%;
