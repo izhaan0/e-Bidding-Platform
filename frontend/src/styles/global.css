@@ -714,6 +714,68 @@ a {
 .auth-box input::placeholder {
   color: rgba(255,255,255,0.45);
 }
+/* Password input with eye icon */
+/* Password input with eye icon */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.25rem; /* 👈 gap between password input and Login button */
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 2.75rem !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+
+.create-btn {
+  margin-top: 0.25rem; /* keep button a little clear if needed */
+  width: 100%;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  height: 2rem;
+  width: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  font-size: 0 !important; /* kills any inherited text size */
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.55);
+  transition: color 0.15s ease;
+  z-index: 2;
+}
+
+.password-toggle-btn:hover {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.password-toggle-btn svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.password-toggle-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: -4px;
+  border-radius: 6px;
+}
+
 
 /* =========================
    OTP INPUT CONTAINER

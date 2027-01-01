@@ -34,6 +34,8 @@ import './styles/global.css'
 import './styles/global1.css'
 import './styles/global2.css'
 import './styles/notfound.css'
+import './styles/footer.css'
+import './styles/navbar.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -2,6 +2,7 @@
 // import { useNavigate } from 'react-router-dom';
 // import { useAuth } from '../context/AuthContext';
 // import { toast } from 'react-toastify';
+
 // type PropertyCardProps = {
 //   id: number;
 //   propertyName: string;
@@ -16,7 +17,8 @@
 //   onEdit?: (id: number) => void;
 //   onViewBidders?: (id: number) => void;
 //   onPlaceBid?: (id: number, currentBid: number) => void;
-  
+//   hasDocument?: boolean;
+//   onViewDocument?: (id: number) => void | Promise<void>;
 // };
 
 // type CountdownResult = {
@@ -40,7 +42,8 @@
 //   if (days > 0) {
 //     return `${days}d ${pad2(hours)}h ${pad2(minutes)}m ${pad2(seconds)}s`;
 //   }
-//   return `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+
+//   return `${pad2(hours)}h ${pad2(minutes)}m ${pad2(seconds)}s`;
 // };
 
 // const formatIstDateTime = (iso: string): string => {
@@ -125,10 +128,13 @@
 //   onEdit,
 //   onViewBidders,
 //   onPlaceBid,
+//   hasDocument = false,
+//   onViewDocument,
 // }: PropertyCardProps) => {
 //   const navigate = useNavigate();
 //   const { isAuthenticated } = useAuth();
 //   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+//   const [loadingDocument, setLoadingDocument] = useState(false);
 
 //   useEffect(() => {
 //     const intervalId = window.setInterval(() => {
@@ -151,6 +157,27 @@
 //     }
 
 //     onPlaceBid?.(id, currentBid);
+//   };
+
+//   const handleViewDocument = async () => {
+//     if (loadingDocument) return;
+
+//     if (!hasDocument) {
+//       toast.info('No document uploaded for this property yet.');
+//       return;
+//     }
+
+//     if (!onViewDocument) {
+//       toast.info('Document preview will be available soon.');
+//       return;
+//     }
+
+//     try {
+//       setLoadingDocument(true);
+//       await onViewDocument(id);
+//     } finally {
+//       setLoadingDocument(false);
+//     }
 //   };
 
 //   return (
@@ -235,16 +262,25 @@
 //             <div className="timer-subtext">{countdown.subtext}</div>
 //           )}
 //           {(isAuthenticated || isAdmin) && (
-//           <button
-//             type="button"
-//             className="view-document-btn"
-//             onClick={() => toast.info('Document preview will be available soon.')}
-//             // aria-disabled="true"
-//             title="Document preview will be available soon"
-//           >
-//             📄 View Document
-//           </button>
-//         )}
+//             <button
+//               type="button"
+//               className="view-document-btn"
+//               onClick={handleViewDocument}
+//               disabled={!hasDocument || loadingDocument}
+//               aria-disabled={!hasDocument || loadingDocument}
+//               title={
+//                 hasDocument
+//                   ? 'Open property document in a new tab'
+//                   : 'No document uploaded for this property'
+//               }
+//             >
+//               {loadingDocument
+//                 ? 'Opening Document...'
+//                 : hasDocument
+//                   ? '📄 View Document'
+//                   : '📄 No Document'}
+//             </button>
+//           )}
 //         </div>
 //       </div>
 //     </div>
@@ -303,7 +339,8 @@ const formatRemaining = (diffMs: number): string => {
   if (days > 0) {
     return `${days}d ${pad2(hours)}h ${pad2(minutes)}m ${pad2(seconds)}s`;
   }
-  return `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+
+  return `${pad2(hours)}h ${pad2(minutes)}m ${pad2(seconds)}s`;
 };
 
 const formatIstDateTime = (iso: string): string => {
@@ -404,6 +441,7 @@ const PropertyCard = ({
   }, []);
 
   const countdown = getCountdown(auctionStartDate, auctionEndDate, nowMs);
+  const isLive = countdown.phase === 'live';
 
   const handlePlaceBid = () => {
     if (!countdown.canBid) {
@@ -443,7 +481,29 @@ const PropertyCard = ({
   return (
     <div className="property-card">
       <div className="property-content">
-        <h3>{propertyName}</h3>
+                <div className="property-card-top-row">
+          <h3>{propertyName}</h3>
+
+          {!isAdmin && (
+            <span
+              className={`auction-status-badge ${
+                isLive ? 'is-live' : 'is-not-live'
+              }`}
+              title={
+                isLive
+                  ? 'Auction is currently live'
+                  : countdown.phase === 'scheduled'
+                    ? 'Auction has not started yet'
+                    : countdown.phase === 'ended'
+                      ? 'Auction has ended'
+                      : 'Auction schedule pending'
+              }
+            >
+              <span className="auction-status-dot" aria-hidden="true" />
+              {isLive ? 'Live Auction' : 'Not Live'}
+            </span>
+          )}
+        </div>
 
         <p className="location">📐 {location}</p>
 
